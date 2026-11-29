@@ -13,8 +13,11 @@
 /* === navi-bar: vertical fragment (right) — begin === */
 
 window#waybar {
+    border-top: none;
     border-bottom: none;
+    border-right: none;
     border-left: 1px solid #232327;
+    border-radius: 0;
     background-image:
         repeating-linear-gradient(to right,
             rgba(0, 0, 0, 0) 0,

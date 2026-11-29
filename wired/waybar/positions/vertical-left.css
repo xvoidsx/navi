@@ -28,6 +28,11 @@
  *   theme defines for the rail. This is presence's proven hairline-breath
  *   pattern (6s steps(2), border-color — hardware-proven), rotated to
  *   the side border. A theme without navi-accent keeps the grey border.
+ * - the bar is a clean rectangle with ONLY the inner hairline
+ *   (2026-11-29 deep pass): border-radius is reset to 0 and the
+ *   top/bottom/outer borders to none, so a theme's rounded pill shape
+ *   (neon-tube 16px, refined-obsidian 15px) and its all-round border
+ *   don't bulk up the rail. Only the inner edge carries a border.
  * - the scanline crawl is renamed scan-crawl-v (vertical) so it doesn't
  *   collide with presence's own scan-crawl (downward); the fragment's
  *   sideways crawl wins in vertical by source order.
@@ -42,8 +47,11 @@
 /* === navi-bar: vertical fragment (left) — begin === */
 
 window#waybar {
+    border-top: none;
     border-bottom: none;
+    border-left: none;
     border-right: 1px solid #232327;
+    border-radius: 0;
     background-image:
         repeating-linear-gradient(to right,
             rgba(0, 0, 0, 0) 0,
