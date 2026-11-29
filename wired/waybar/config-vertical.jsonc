@@ -16,19 +16,19 @@
 {
     "layer": "top",
     "position": "left",
-    "width": 44,
+    "width": 38,
     "margin-top": 10,
     "margin-bottom": 10,
     "margin-left": 8,
     "margin-right": 0,
-    "spacing": 2,
+    "spacing": 1,
 
     "modules-left": [
         "custom/wired-launcher",
-        "sway/workspaces"
+        "sway/workspaces",
+        "clock#2"
     ],
     "modules-center": [
-        "clock#2"
     ],
     "modules-right": [
 	"custom/weather",
@@ -210,8 +210,8 @@
         "path": "/"
     },
     "tray": {
-        "icon-size": 20,
-        "spacing": 6
+        "icon-size": 16,
+        "spacing": 4
     },
     "custom/wired-launcher": {
         //"format": "▽",

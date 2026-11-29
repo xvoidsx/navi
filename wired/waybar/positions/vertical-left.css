@@ -17,6 +17,11 @@
  * - modules get tight rail padding. The budget on a 768px-tall screen is
  *   the whole design: 13 status modules + 10 workspaces + clock + launcher
  *   only fit if every module is as short as its text allows.
+ * - the rail is SLIM (2026-11-29 experiment, presence as demo): the font
+ *   drops to 9px and the bar to 38px wide, and the clock joins the top
+ *   cluster (launcher + workspaces + clock) instead of sitting alone in
+ *   modules-center — the three-zone spread (top/center/bottom) stretched
+ *   the rail with big empty gaps; two compact clusters read as a rail.
  * - workspace buttons stack; the focused underline becomes a side bar.
  * - the breathing hairline is a horizontal-bar motion (it animates
  *   border-bottom-color, which no longer exists here). In vertical the bar
@@ -46,7 +51,8 @@ window#waybar {
     to   { background-position: 4px 0; }
 }
 
-/* Tight rail spacing: the budget on a 768px screen is the whole design. */
+/* Tight rail spacing: the budget on a 768px screen is the whole design.
+ * Slim rail (2026-11-29): 9px font so the bar can narrow to 38px. */
 #workspaces,
 #window,
 #clock,
@@ -69,15 +75,19 @@ window#waybar {
 #cpu,
 #disk,
 #tray {
-    margin: 2px 4px;
-    padding: 2px 2px;
+    margin: 1px 3px;
+    padding: 1px 2px;
     min-height: 0;
+    font-size: 9px;
 }
 
-/* Workspaces stack; the eye moves from the bottom edge to the inner edge. */
+/* Workspaces stack; the eye moves from the bottom edge to the inner edge.
+ * min-width: 0 overrides the theme's 22px floor — Roman numerals are
+ * narrow, and the floor was forcing the rail wider than it needs to be. */
 #workspaces button {
     margin: 2px 0;
-    padding: 1px 8px;
+    padding: 1px 4px;
+    min-width: 0;
     border-bottom: none;
     border-right: 2px solid transparent;
 }
