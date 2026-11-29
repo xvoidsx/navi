@@ -25,10 +25,17 @@
 
     "modules-left": [
         "custom/wired-launcher",
-        "sway/workspaces",
-        "clock#2"
+        "sway/workspaces"
     ],
+    // Calendar cluster in the middle: weekday ("Sun") over month ("Nov")
+    // over the stacked time — the top bar's three calendar functions
+    // (clock#1 weekday + calcurse, clock#3 date + navi-calendar,
+    // clock#2 time + reminders) preserved in the rail. The day number
+    // lives in clock#2's tooltip ("Sunday, 29 November").
     "modules-center": [
+        "clock#1",
+        "clock#3",
+        "clock#2"
     ],
     "modules-right": [
 	"custom/weather",
@@ -74,7 +81,9 @@
     },
 
     "clock#1": {
-        "format": "{:%A}",
+        // Abbreviated for the rail: "Sun", not "Sunday" — the full name
+        // is in clock#2's tooltip.
+        "format": "{:%a}",
         "tooltip": false,
         "on-click": "alacritty -e calcurse"
     },
@@ -86,8 +95,10 @@
         "on-click": "/usr/share/navi/wired/waybar/mod-open.sh \"navi-reminders\" navi-reminders"
     },
     "clock#3": {
+        // Abbreviated for the rail: "Nov", not "29 November" — the day
+        // number is in clock#2's tooltip.
         //"format": "{:%Y/%m/%d}",
-        "format": "{:%d %B}",
+        "format": "{:%b}",
 	"tooltip": false,
         "on-click": "/usr/share/navi/wired/waybar/mod-open.sh \"navi-calendar\" navi-calendar"
     },
