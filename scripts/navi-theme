@@ -109,14 +109,33 @@ position_fragment() {
     return 0
 }
 
+# The per-theme vertical fragment for a theme (waybar only): the theme's
+# own vertical motion (wired's glitch, matrix's rain, nightshade's
+# aurora), appended after the generic fragment so it wins. Prints the
+# fragment path, or nothing when the theme has no vertical motion of
+# its own. A user fragment shadows the distro one, like themes.
+theme_vertical_fragment() { # <name> — prints the fragment path, or nothing
+    [ "$BAR" = waybar ] || return 0
+    local f="vertical-$1.css"
+    [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
+    [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+    return 0
+}
+
 # The live stylesheet for a theme: theme.css plus the vertical fragment
-# when the bar is vertical. navi-bar composes the same way, so a theme
-# switch keeps the bar vertical and a position switch keeps the theme.
+# when the bar is vertical, plus the theme's own vertical motion when
+# it has one. navi-bar composes the same way, so a theme switch keeps
+# the bar vertical and a position switch keeps the theme.
 compose_theme() { # <theme-dir> <out>
-    local d="$1" out="$2" frag
+    local d="$1" out="$2" frag tfrag
     frag=$(position_fragment)
     if [ -n "$frag" ]; then
-        cat "$d/$THEME_FILE" "$frag" > "$out"
+        tfrag=$(theme_vertical_fragment "$(basename "$d")")
+        if [ -n "$tfrag" ]; then
+            cat "$d/$THEME_FILE" "$frag" "$tfrag" > "$out"
+        else
+            cat "$d/$THEME_FILE" "$frag" > "$out"
+        fi
     else
         cp -f "$d/$THEME_FILE" "$out"
     fi

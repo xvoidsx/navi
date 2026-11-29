@@ -1,0 +1,38 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — NIGHTSHADE
+ * ----------------------------------------------------------------------------
+ * Nightshade's signature in vertical: the aurora. The horizontal theme
+ * drifts its aurora blobs left-right (aurora-drift); here they drift
+ * UP and DOWN the rail instead — the pink blob sinks while the violet
+ * one rises, slow and dreamy over 38s, the same timing as the
+ * horizontal. The backgrounds are twice the rail's height so the
+ * drift has room to pan. The border keeps breathing in the theme's
+ * berry accent (rail-breathe stays).
+ *
+ * Appended AFTER the generic vertical fragment by navi-bar and navi-theme,
+ * so its window#waybar background and animation win. A theme without a
+ * fragment file keeps the generic motion.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (nightshade) — begin === */
+
+/* Aurora drifting vertically: pink sinks, violet rises, the middle
+ * wash holds. Backgrounds are 200% tall so the pan has room. */
+@keyframes aurora-drift-v {
+    from { background-position: 50% 0%, 50% 100%, 50% 50%; }
+    to   { background-position: 50% 100%, 50% 0%, 50% 50%; }
+}
+
+window#waybar {
+    background-image:
+        radial-gradient(ellipse 140px 220px at 50% 25%, rgba(224, 27, 143, 0.22), transparent 70%),
+        radial-gradient(ellipse 140px 220px at 50% 75%, rgba(139, 92, 246, 0.28), transparent 70%),
+        radial-gradient(ellipse 120px 180px at 50% 50%, rgba(139, 92, 246, 0.12), transparent 70%);
+    background-size: 100% 200%, 100% 200%, 100% 200%;
+    background-position: 50% 0%, 50% 100%, 50% 50%;
+    background-repeat: no-repeat;
+    animation: aurora-drift-v 38s ease-in-out infinite alternate,
+        rail-breathe 6s steps(2, end) infinite alternate;
+}
+
+/* === navi-bar: vertical theme fragment (nightshade) — end === */

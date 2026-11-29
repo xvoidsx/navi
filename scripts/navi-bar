@@ -72,6 +72,18 @@ position_fragment() { # <pos> — prints the fragment path, or nothing
     return 0
 }
 
+# The per-theme vertical fragment for a theme: the theme's own vertical
+# motion (wired's glitch, matrix's rain, nightshade's aurora), appended
+# after the generic fragment so it wins. Prints the fragment path, or
+# nothing when the theme has no vertical motion of its own. A user
+# fragment shadows the distro one, like themes.
+theme_vertical_fragment() { # <name> — prints the fragment path, or nothing
+    local f="vertical-$1.css"
+    [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
+    [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+    return 0
+}
+
 # The theme file for a named theme: user shadows system, like navi-theme.
 theme_file() { # <name> — prints the theme.css path, or nothing
     [ -f "$USER_THEMES/$1/theme.css" ] && { printf '%s\n' "$USER_THEMES/$1/theme.css"; return; }
@@ -139,13 +151,18 @@ PY
 }
 
 # Compose the live style.css: the current theme, plus the vertical fragment
-# when the bar is vertical. Any fragment already in the file (from a
-# previous position) is stripped first, so switching sides or going back
-# to the top never stacks fragments. Writes to $2.
+# when the bar is vertical, plus the theme's own vertical motion when it
+# has one. Any fragment already in the file (from a previous position or
+# theme) is stripped first, so switching sides, themes, or going back to
+# the top never stacks fragments. Writes to $2.
 compose_style() { # <pos> <out>
-    local pos="$1" out="$2" theme frag base
+    local pos="$1" out="$2" theme frag tfrag base
     theme=$(current_theme_name)
     frag=$(position_fragment "$pos")
+    tfrag=""
+    if [ "$theme" != custom ] && [ -n "$frag" ]; then
+        tfrag=$(theme_vertical_fragment "$theme")
+    fi
     if [ "$theme" != custom ]; then
         base=$(theme_file "$theme") || base=""
     fi
@@ -155,22 +172,25 @@ compose_style() { # <pos> <out>
         # so the two composers must produce the same bytes. (All theme
         # files end with a newline, so the fragment never runs onto the
         # theme's last line.)
-        python3 - "$base" "$frag" "$out" <<'PY'
+        python3 - "$base" "$frag" "$tfrag" "$out" <<'PY'
 import sys
-base, frag, out = sys.argv[1], sys.argv[2], sys.argv[3]
+base, frag, tfrag, out = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 text = open(base).read()
 if frag:
     text += open(frag).read()
+if tfrag:
+    text += open(tfrag).read()
 open(out, 'w').write(text)
 PY
     else
         # custom theme: keep the user's own style.css, only swap the
-        # fragment in or out.
+        # fragment in or out. Strips both the generic fragment and any
+        # per-theme fragment, so a stale theme motion never lingers.
         python3 - "$STYLE" "$frag" "$out" <<'PY'
 import re, sys
 style, frag, out = sys.argv[1], sys.argv[2], sys.argv[3]
 text = open(style).read()
-text = re.sub(r'/\* === navi-bar: vertical fragment.*?— end === \*/',
+text = re.sub(r'/\* === navi-bar: vertical (theme )?fragment.*?— end === \*/',
               '', text, flags=re.S)
 text = text.rstrip() + '\n'
 if frag:

@@ -1,0 +1,43 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — WIRED
+ * ----------------------------------------------------------------------------
+ * Wired's signature in vertical: the glitch. The horizontal theme flashes
+ * its text white -> pink -> cyan (wired-glitch); here the inner hairline
+ * itself glitches through that palette, while the generic scanlines keep
+ * crawling behind it. The glitch replaces rail-breathe as the border
+ * animation (they would fight over border-color); scan-crawl-v stays.
+ *
+ * Appended AFTER the generic vertical fragment by navi-bar and navi-theme,
+ * so its window#waybar animation wins. A theme without a fragment file
+ * keeps the generic motion. Side-agnostic: both border colours are
+ * animated, but only the inner hairline is actually drawn (the outer
+ * border is none), so the same file serves the left and right rails.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (wired) — begin === */
+
+/* The hairline glitches white -> pink -> cyan, wired's palette,
+ * in hard steps — no interpolation, a glitch is a jump. */
+@keyframes wired-glitch-v {
+    0%   { border-right-color: #ffffff; border-left-color: #ffffff; }
+    14%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    15%  { border-right-color: #ff10f0; border-left-color: #ff10f0; }
+    20%  { border-right-color: #ff10f0; border-left-color: #ff10f0; }
+    21%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    49%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    50%  { border-right-color: #00ffff; border-left-color: #00ffff; }
+    55%  { border-right-color: #00ffff; border-left-color: #00ffff; }
+    56%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    84%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    85%  { border-right-color: #ff10f0; border-left-color: #ff10f0; }
+    90%  { border-right-color: #ff10f0; border-left-color: #ff10f0; }
+    91%  { border-right-color: #ffffff; border-left-color: #ffffff; }
+    100% { border-right-color: #ffffff; border-left-color: #ffffff; }
+}
+
+window#waybar {
+    animation: scan-crawl-v 4s steps(4, end) infinite,
+        wired-glitch-v 4s steps(16, end) infinite;
+}
+
+/* === navi-bar: vertical theme fragment (wired) — end === */

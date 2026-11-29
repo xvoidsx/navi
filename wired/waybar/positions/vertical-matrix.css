@@ -1,0 +1,52 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — MATRIX
+ * ----------------------------------------------------------------------------
+ * Matrix's signature in vertical: the rain. The horizontal theme's
+ * falling dashes already fall DOWN, which is exactly what a vertical
+ * rail wants — so the rain layers are reused here, sized to the narrow
+ * rail, falling down its length. This replaces the generic scanlines
+ * (scan-crawl-v) with the rain; the border keeps breathing in the
+ * theme's rain-green accent (rail-breathe stays).
+ *
+ * Appended AFTER the generic vertical fragment by navi-bar and navi-theme,
+ * so its window#waybar background and animation win. A theme without a
+ * fragment file keeps the generic motion.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (matrix) — begin === */
+
+/* Rain falling down the rail: bright head, tail, transparent — 28px
+ * period, one period per loop so it cycles seamlessly. */
+@keyframes rain-fall-v {
+    0%   { background-position: 0 0, 0 0, 0 0; }
+    100% { background-position: 0 28px, 0 0, 0 0; }
+}
+
+window#waybar {
+    background-image:
+        /* falling dashes: bright head, tail, transparent — 28px period */
+        repeating-linear-gradient(to bottom,
+            rgba(0, 255, 65, 0.34) 0,
+            rgba(0, 255, 65, 0.34) 2px,
+            rgba(0, 255, 65, 0.10) 2px,
+            rgba(0, 255, 65, 0.10) 8px,
+            rgba(0, 255, 65, 0) 8px,
+            rgba(0, 255, 65, 0) 28px),
+        /* static columns: faint vertical rules the dashes fall through */
+        repeating-linear-gradient(to right,
+            rgba(0, 255, 65, 0.07) 0,
+            rgba(0, 255, 65, 0.07) 1px,
+            rgba(0, 255, 65, 0) 1px,
+            rgba(0, 255, 65, 0) 7px),
+        /* faint wash so the slab is never dead flat */
+        linear-gradient(to bottom,
+            rgba(0, 255, 65, 0.05) 0%,
+            rgba(0, 255, 65, 0) 60%,
+            rgba(0, 255, 65, 0.04) 100%);
+    background-size: 100% 28px, 7px 100%, 100% 100%;
+    background-position: 0 0, 0 0, 0 0;
+    animation: rain-fall-v 6s steps(6, end) infinite,
+        rail-breathe 6s steps(2, end) infinite alternate;
+}
+
+/* === navi-bar: vertical theme fragment (matrix) — end === */
