@@ -529,6 +529,18 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   "custom" and the next theme switch drops the fragment. Both compose by
   plain concatenation now; all theme files end with a newline, which is
   what makes that safe.
+- **Theme swap dropped the vertical fragment (2026-11-29) — fixed.**
+  After a theme switch the rail went thick and `grep scan-crawl-v
+  ~/.config/waybar/style.css` returned 0: the fragment was absent from
+  the live stylesheet. Cause: `navi-theme`'s `position_fragment()`
+  read the position ONLY from the state file
+  (`~/.local/share/navi/waybar/position`), which can drift out of sync
+  with the live bar. Fix (eiri 25ed2d78): it now reads the live
+  config's `"position"` field first — the config is the source of
+  truth for where the bar actually is, the same source
+  `navi-bar`'s `current_position` reads — and falls back to the state
+  file only when the config can't be read at all. A config that says
+  top/bottom is a real answer (no fragment), not a missing one.
 - **Vertical CSS is a fragment, not a theme.** `wired/waybar/positions/
   vertical-{left,right}.css` holds only layout (tight rail padding, the
   side-border eye via `currentColor` so any theme's accent becomes the
