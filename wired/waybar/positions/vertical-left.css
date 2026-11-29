@@ -81,6 +81,19 @@ window#waybar {
     font-size: 9px;
 }
 
+/* Hierarchy (2026-11-29, Raven's creative license): the calendar cluster
+ * and the bookends read larger than the status modules, so the rail has
+ * a clear visual anchor — bookends (12px) > calendar (10px) > status (9px).
+ * These sit after the grouped 9px rule so they win on equal specificity. */
+#clock {
+    font-size: 10px;
+}
+
+#custom-wired-launcher,
+#custom-power {
+    font-size: 12px;
+}
+
 /* Workspaces stack; the eye moves from the bottom edge to the inner edge.
  * min-width: 0 overrides the theme's 22px floor — Roman numerals are
  * narrow, and the floor was forcing the rail wider than it needs to be. */
