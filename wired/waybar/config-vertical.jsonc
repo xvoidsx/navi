@@ -27,15 +27,15 @@
         "custom/wired-launcher",
         "sway/workspaces"
     ],
-    // Calendar cluster in the middle: weekday ("Sun") over month ("Nov")
-    // over the stacked time — the top bar's three calendar functions
-    // (clock#1 weekday + calcurse, clock#3 date + navi-calendar,
-    // clock#2 time + reminders) preserved in the rail. The day number
-    // lives in clock#2's tooltip ("Sunday, 29 November").
+    // Calendar cluster in the middle: Day - Time - Date, top to bottom —
+    // the horizontal bar's left-to-right order (clock#1 weekday, clock#2
+    // time, clock#3 date) rotated into the rail. Today: "Sun" over the
+    // stacked time over "29". The month lives in clock#2's tooltip
+    // ("Sunday, 29 November").
     "modules-center": [
         "clock#1",
-        "clock#3",
-        "clock#2"
+        "clock#2",
+        "clock#3"
     ],
     "modules-right": [
 	"custom/weather",
@@ -95,10 +95,10 @@
         "on-click": "/usr/share/navi/wired/waybar/mod-open.sh \"navi-reminders\" navi-reminders"
     },
     "clock#3": {
-        // Abbreviated for the rail: "Nov", not "29 November" — the day
-        // number is in clock#2's tooltip.
+        // The date number for the rail: "29", not "29 November" — the
+        // month is in clock#2's tooltip. Two characters, always.
         //"format": "{:%Y/%m/%d}",
-        "format": "{:%b}",
+        "format": "{:%d}",
 	"tooltip": false,
         "on-click": "/usr/share/navi/wired/waybar/mod-open.sh \"navi-calendar\" navi-calendar"
     },
