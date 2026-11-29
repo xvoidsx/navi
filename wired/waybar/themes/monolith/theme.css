@@ -19,6 +19,12 @@
  * ========================================================================== */
 
 @define-color np #ff10f0;
+/* Vertical rail accent: the theme's own accent, for the breathing
+ * side hairline the vertical fragment paints. Standard name so the
+ * shared fragment can use any theme's accent. */
+@define-color navi-accent #ff10f0;
+@define-color navi-accent-faint rgba(255, 16, 240, 0.30);
+
 @define-color nr #ff3131;
 @define-color nw #ffffff;
 @define-color gray #9a9a9a;

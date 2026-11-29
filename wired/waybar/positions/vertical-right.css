@@ -21,14 +21,23 @@ window#waybar {
             rgba(0, 0, 0, 0) 3px,
             rgba(0, 0, 0, 0.35) 3px,
             rgba(0, 0, 0, 0.35) 4px);
-    animation: scan-crawl 4s steps(4, end) infinite;
+    animation: scan-crawl-v 4s steps(4, end) infinite,
+        rail-breathe 6s steps(2, end) infinite alternate;
 }
 
 /* One selector per keyframe — GTK CSS rejects comma-separated keyframes.
  * Sideways now: one full stripe period per loop, so the crawl loops. */
-@keyframes scan-crawl {
+@keyframes scan-crawl-v {
     from { background-position: 0 0; }
     to   { background-position: 4px 0; }
+}
+
+/* The side hairline breathes in the theme's accent — presence's proven
+ * hairline-breath pattern (border-color, steps(2)), rotated to the side.
+ * From the grey base to the theme's accent glow. */
+@keyframes rail-breathe {
+    from { border-left-color: #232327; }
+    to   { border-left-color: @navi-accent-faint; }
 }
 
 /* Tight rail spacing: the budget on a 768px screen is the whole design.

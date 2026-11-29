@@ -47,6 +47,12 @@
 @define-color wr-faint #6f6589;
 @define-color wr-base rgba(7, 4, 15, 0.82);
 @define-color wr-pink #ff10f0;
+/* Vertical rail accent: the theme's own accent, for the breathing
+ * side hairline the vertical fragment paints. Standard name so the
+ * shared fragment can use any theme's accent. */
+@define-color navi-accent #ff10f0;
+@define-color navi-accent-faint rgba(255, 16, 240, 0.30);
+
 @define-color wr-pink-soft rgba(255, 16, 240, 0.45);
 @define-color wr-pink-faint rgba(255, 16, 240, 0.14);
 @define-color wr-green-soft rgba(57, 255, 20, 0.45);

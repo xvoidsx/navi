@@ -22,6 +22,15 @@
  *   cluster (launcher + workspaces + clock) instead of sitting alone in
  *   modules-center — the three-zone spread (top/center/bottom) stretched
  *   the rail with big empty gaps; two compact clusters read as a rail.
+ * - the side hairline BREATHES in the theme's own accent (2026-11-29,
+ *   per-theme vertical tuning): the fragment animates the inner-edge
+ *   border between grey #232327 and @navi-accent-faint, the accent each
+ *   theme defines for the rail. This is presence's proven hairline-breath
+ *   pattern (6s steps(2), border-color — hardware-proven), rotated to
+ *   the side border. A theme without navi-accent keeps the grey border.
+ * - the scanline crawl is renamed scan-crawl-v (vertical) so it doesn't
+ *   collide with presence's own scan-crawl (downward); the fragment's
+ *   sideways crawl wins in vertical by source order.
  * - workspace buttons stack; the focused underline becomes a side bar.
  * - the breathing hairline is a horizontal-bar motion (it animates
  *   border-bottom-color, which no longer exists here). In vertical the bar
@@ -41,14 +50,23 @@ window#waybar {
             rgba(0, 0, 0, 0) 3px,
             rgba(0, 0, 0, 0.35) 3px,
             rgba(0, 0, 0, 0.35) 4px);
-    animation: scan-crawl 4s steps(4, end) infinite;
+    animation: scan-crawl-v 4s steps(4, end) infinite,
+        rail-breathe 6s steps(2, end) infinite alternate;
 }
 
 /* One selector per keyframe — GTK CSS rejects comma-separated keyframes.
  * Sideways now: one full stripe period per loop, so the crawl loops. */
-@keyframes scan-crawl {
+@keyframes scan-crawl-v {
     from { background-position: 0 0; }
     to   { background-position: 4px 0; }
+}
+
+/* The side hairline breathes in the theme's accent — presence's proven
+ * hairline-breath pattern (border-color, steps(2)), rotated to the side.
+ * From the grey base to the theme's accent glow. */
+@keyframes rail-breathe {
+    from { border-right-color: #232327; }
+    to   { border-right-color: @navi-accent-faint; }
 }
 
 /* Tight rail spacing: the budget on a 768px screen is the whole design.
