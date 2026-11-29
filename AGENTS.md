@@ -504,12 +504,17 @@ any rotate (left and right share one template; only margins differ).
 **Every theme turns sideways:** all 15 themes (afterglow, crt-scope,
 ghost, glass, hollow, jack-panel, matrix, monolith, neon-tube,
 nightshade, patchbay, presence, refined-obsidian, voids, wired) compose
-with the vertical fragment — same 10px base, no per-module padding
-conflicts (sim section 10 checks all of them). Caveat: in vertical the
-bar's background animation becomes the fragment's generic scan-crawl,
-so a theme loses its signature motion (wired's glitch, matrix's rain,
-nightshade's aurora) until per-theme vertical tuning lands; the
-fragment's 1px inner border is a hardcoded dark grey.
+with the vertical fragment — the slim rail (38px wide, 9px status, 10px
+calendar cluster, 12px bookends, Day-Time-Date middle cluster) is
+shared, no per-module padding conflicts (sim section 10 checks all of
+them). Caveat: in vertical the bar's background animation becomes the
+fragment's generic scan-crawl-v, so a theme loses its signature motion
+(wired's glitch, matrix's rain, nightshade's aurora) — that part of
+per-theme tuning is still open. The side hairline DOES breathe in the
+theme's own accent now (2026-11-29): each theme defines
+`@define-color navi-accent` + `navi-accent-faint`, and the fragment's
+`rail-breathe` animates the inner-edge border between grey and the
+accent, presence's proven hairline-breath pattern (6s steps(2)).
 
 - **The live config is GENERATED, never the source.** `navi-bar` builds
   `~/.config/waybar/config.jsonc` from the stock templates in
@@ -527,6 +532,8 @@ fragment's 1px inner border is a hardcoded dark grey.
 - **Vertical CSS is a fragment, not a theme.** `wired/waybar/positions/
   vertical-{left,right}.css` holds only layout (tight rail padding, the
   side-border eye via `currentColor` so any theme's accent becomes the
-  indicator, scanlines rotated). It is theme-agnostic by design; per-theme
-  vertical tuning is a later step. Reload is a full waybar restart, not
-  SIGUSR2 — same @keyframes lesson as the theme switcher.
+  indicator, scanlines rotated, the breathing accent hairline via
+  `@navi-accent-faint` which each theme defines). It is theme-agnostic by
+  design; per-theme signature motion in vertical is still a later step.
+  Reload is a full waybar restart, not SIGUSR2 — same @keyframes lesson
+  as the theme switcher.
