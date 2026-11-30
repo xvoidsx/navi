@@ -86,6 +86,39 @@ window#waybar {
     font-size: 12px;
 }
 
+/* Flat status modules (2026-11-30, the bunching fix): in vertical, the
+ * rail is the container, so the status modules don't need their own
+ * boxes. Every theme styles them as rounded cells (background + border
+ * + radius) for the horizontal bar, where a row of cells reads fine —
+ * but stacked 13 deep in a 38px rail, the cells touch and the whole
+ * bottom cluster reads as bunched up. Monolith is the proof: transparent,
+ * no border, and it breathes. So the status stack goes flat — background
+ * and border gone, glyphs floating on the rail — and gets a little more
+ * vertical margin (2px) so the stack has air between the rows. The
+ * theme's text colour and glow stay, so state still reads by colour
+ * (a warning battery is red text, not a red box). Workspaces, clock and
+ * the bookends keep their shape — only the dense status stack flattens. */
+#custom-weather,
+#custom-update,
+#custom-volume,
+#custom-bluetooth,
+#network,
+#battery,
+#backlight,
+#idle_inhibitor,
+#custom-tailscale,
+#custom-agent,
+#custom-bell,
+#tray {
+    margin: 2px 3px;
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
 /* Workspaces stack; the eye moves from the bottom edge to the inner edge.
  * min-width: 0 overrides the theme's 22px floor — Roman numerals are
  * narrow, and the floor was forcing the rail wider than it needs to be. */

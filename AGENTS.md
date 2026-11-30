@@ -548,6 +548,19 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `@navi-accent-faint` which each theme defines). It is theme-agnostic by
   design. Reload is a full waybar restart, not SIGUSR2 — same @keyframes lesson
   as the theme switcher.
+- **Flat status modules in vertical (2026-11-30, the bunching fix).**
+  Every theme styles its status modules as rounded cells (background +
+  border + radius) for the horizontal bar, where a row of cells reads
+  fine — but stacked 13 deep in a 38px rail the cells touch and the
+  bottom cluster reads as bunched up. Monolith is the proof: transparent,
+  no border, and it breathes. So the generic fragment flattens the
+  status stack (background/border/radius/shadow gone, margin 2px 3px so
+  the rows have air) — glyphs floating on the rail, the theme's text
+  colour and glow kept so state still reads by colour. Workspaces,
+  clock and the bookends keep their shape; only the dense status stack
+  flattens. The 768px budget still fits (~437px). Horizontal needs no
+  equivalent fix: spacing 2 + 3px margins gives the row of cells room,
+  and the cells are the horizontal design.
 - **The workspace eye is @navi-accent, not currentColor (2026-11-30).**
   The eye was `border-right/left-color: currentColor`, on the theory that
   the focused button's text colour IS the accent. It isn't — in half the
