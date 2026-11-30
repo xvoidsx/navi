@@ -548,28 +548,17 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `@navi-accent-faint` which each theme defines). It is theme-agnostic by
   design. Reload is a full waybar restart, not SIGUSR2 — same @keyframes lesson
   as the theme switcher.
-- **Window title, stacked, in the vertical rail (2026-11-30).** The gap
-  between the workspaces and the clock holds the focused window's title,
-  one character per line, the way the title sits beside the workspaces
-  in horizontal mode. `wired/waybar/window-title-vertical.sh` is a
-  long-running Python script (named .sh so install.sh's chmod picks it
-  up, like audio-status.sh): it polls `swaymsg -t get_tree` every 0.5s
-  and prints one waybar-JSON object per line, only when the title
-  changes. **Poll, don't subscribe (2026-11-30 fix):** the first version
-  subscribed to sway window events, but `swaymsg -t subscribe`
-  block-buffers its output when piped, so after a couple of focus
-  changes the stream went quiet and the title froze — polling is the
-  reliable shape. The title is the DEEPEST focused node (sway marks the
-  focused output, workspace, container and window all `focused`, so the
-  first one found can be a container); a real window is a
-  `con`/`floating_con` with a pid, anything else means nothing is
-  focused and the module goes blank. The title is capped at 20
-  characters (~243px at the rail's 10px font) so a long tab title can't
-  push the clock off the rail; the full title lives in the tooltip.
-  The module is `custom/window-title` in modules-left, after the
-  workspaces. Height budget with a full 20-char title is ~680px in a
-  768px rail. Revert by removing the module from modules-left in
-  config-vertical.jsonc (the script then simply never runs).
+- **Stacked window title in the vertical rail — REVERTED 2026-11-30.**
+  Tried it (eiri cf9d6bd7, freeze fix 599e2109), Raven decided the empty
+  gap reads better in vertical mode. The module, its styling and the
+  script are all removed; the gap between workspaces and clock is empty
+  again. Restore path if it ever comes back: eiri cf9d6bd7 (build) +
+  599e2109 (poll fix) — the script polled get_tree every 0.5s and took
+  the deepest focused `con`/`floating_con` with a pid, capped at 20
+  chars, full title in the tooltip. (Subscribe was the bug: swaymsg
+  block-buffers when piped, so the title froze after a couple of focus
+  changes.)
+- **Flat status modules in vertical (2026-11-30, the bunching fix).**
 - **Flat status modules in vertical (2026-11-30, the bunching fix).**
   Every theme styles its status modules as rounded cells (background +
   border + radius) for the horizontal bar, where a row of cells reads

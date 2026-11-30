@@ -25,8 +25,7 @@
 
     "modules-left": [
         "custom/wired-launcher",
-        "sway/workspaces",
-        "custom/window-title"
+        "sway/workspaces"
     ],
     // Calendar cluster in the middle: Day - Time - Date, top to bottom —
     // the horizontal bar's left-to-right order (clock#1 weekday, clock#2
@@ -79,20 +78,6 @@
     // left section bounded no matter what's focused.
     "sway/window": {
         "max-length": 50
-    },
-
-    // Window title, stacked vertically: the focused window's title, one
-    // character per line, filling the gap between the workspaces and the
-    // clock the way the title sits beside them in horizontal mode.
-    // window-title-vertical.sh is long-running and re-emits on sway window
-    // events (focus, title, new, close); no polling. It caps the title at
-    // 20 characters so a long tab title can't push the clock off the rail;
-    // the full title lives in the tooltip.
-    "custom/window-title": {
-        "format": "{}",
-        "return-type": "json",
-        "exec": "/usr/share/navi/wired/waybar/window-title-vertical.sh",
-        "tooltip": true
     },
 
     "clock#1": {

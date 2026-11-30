@@ -47,7 +47,6 @@ window#waybar {
  * Slim rail (2026-11-29): 9px font so the bar can narrow to 38px. */
 #workspaces,
 #window,
-#custom-window-title,
 #clock,
 #custom-weather,
 #custom-update,
@@ -80,16 +79,6 @@ window#waybar {
  * These sit after the grouped 9px rule so they win on equal specificity. */
 #clock {
     font-size: 10px;
-}
-
-/* Window title, stacked: one character per line, filling the gap between
- * the workspaces and the clock. Reads at the calendar size (10px) so it
- * has presence, with a little air above it so it doesn't crowd the
- * workspaces. The title is plain text on the rail — no box — so it
- * floats like the flattened status modules. */
-#custom-window-title {
-    font-size: 10px;
-    margin-top: 3px;
 }
 
 #custom-wired-launcher,
