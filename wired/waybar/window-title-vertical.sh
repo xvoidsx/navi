@@ -8,10 +8,19 @@
 # window's title, stacked one character per line so it reads top to
 # bottom down the vertical rail, filling the gap between the workspaces
 # and the clock the way the window title sits beside them in horizontal
-# mode. Re-emits on sway window events (focus, title, new, close); no
-# polling.
+# mode. Emits only when the title changes.
 #
-# The title is capped at 20 characters (about 220px at the rail's 9px
+# Polls `swaymsg -t get_tree` every 0.5s. An earlier version subscribed
+# to sway window events, but `swaymsg -t subscribe` block-buffers its
+# output when piped, so after the first couple of events the stream went
+# quiet and the title froze — polling is the reliable shape here.
+# The title is the DEEPEST focused node: sway marks the focused output,
+# workspace, container and window all `focused`, so the first focused
+# node found can be a container, not the window. A real window is a
+# `con`/`floating_con` with a pid; anything else (workspace, output)
+# means nothing is focused and the module goes blank.
+#
+# The title is capped at 20 characters (about 243px at the rail's 10px
 # font) so a long browser-tab title can't push the clock off the rail.
 # Longer titles truncate with an ellipsis. The full title lives in the
 # tooltip. When nothing is focused, the module goes blank.
@@ -19,8 +28,10 @@
 import json
 import subprocess
 import sys
+import time
 
 MAX_CHARS = 20
+POLL_INTERVAL = 0.5
 
 
 def run(*args):
@@ -33,8 +44,26 @@ def run(*args):
     return p.stdout
 
 
+def find_focused(node, depth=0):
+    """Return (deepest focused node, its depth)."""
+    if not isinstance(node, dict):
+        return None, -1
+    best = None
+    best_depth = -1
+    if node.get("focused"):
+        best = node
+        best_depth = depth
+    children = (node.get("nodes") or []) + (node.get("floating_nodes") or [])
+    for child in children:
+        cand, cand_depth = find_focused(child, depth + 1)
+        if cand is not None and cand_depth > best_depth:
+            best = cand
+            best_depth = cand_depth
+    return best, best_depth
+
+
 def focused_title():
-    """Walk the sway tree and return the focused leaf's title, or ''."""
+    """Return the focused window's title, or '' when nothing is focused."""
     out = run("swaymsg", "-t", "get_tree")
     if not out:
         return ""
@@ -42,22 +71,17 @@ def focused_title():
         tree = json.loads(out)
     except Exception:
         return ""
-    # Depth-first search for the focused node. The tree nests outputs ->
-    # workspaces -> containers -> windows; the focused leaf carries the
-    # title in `name`.
-    stack = [tree]
-    while stack:
-        node = stack.pop()
-        if not isinstance(node, dict):
-            continue
-        if node.get("focused"):
-            name = node.get("name") or ""
-            return name.strip()
-        for child in node.get("nodes", []) or []:
-            stack.append(child)
-        for child in node.get("floating_nodes", []) or []:
-            stack.append(child)
-    return ""
+    node, _depth = find_focused(tree)
+    if node is None:
+        return ""
+    # A real window is a con/floating_con with a pid. A focused workspace
+    # or output is not a window — its name would be a workspace number or
+    # an output name, not a title.
+    if node.get("type") not in ("con", "floating_con"):
+        return ""
+    if node.get("pid") is None and node.get("app_id") is None:
+        return ""
+    return (node.get("name") or "").strip()
 
 
 def emit(title):
@@ -72,21 +96,13 @@ def emit(title):
 
 
 def main():
-    emit(focused_title())
-    # Subscribe to window events; every event re-queries the tree and
-    # re-emits, so the title follows focus, retitles, opens and closes.
-    try:
-        proc = subprocess.Popen(
-            ["swaymsg", "-t", "subscribe", '["window"]'],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-    except Exception:
-        return
-    for _line in proc.stdout:
-        emit(focused_title())
-    proc.wait()
+    last = None
+    while True:
+        title = focused_title()
+        if title != last:
+            emit(title)
+            last = title
+        time.sleep(POLL_INTERVAL)
 
 
 if __name__ == "__main__":
