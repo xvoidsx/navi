@@ -1,0 +1,59 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — patchbay
+ * ----------------------------------------------------------------------------
+ * A patchbay, stood upright. The horizontal bar is pure black with a
+ * comet — a bright packet — running the trace along the bottom, and the
+ * trace itself cycling cyan -> pink -> green. The vertical rail keeps
+ * the black, and the comet runs DOWN the rail instead, with the trace
+ * cycling on the inner edge.
+ *
+ * Replaces the generic motion: the packet and the trace are the border
+ * and background animations now (the trace touches border-color, so it
+ * replaces the hairline). Drops the scanlines — the black is the texture
+ * here.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (patchbay) — begin === */
+
+window#waybar {
+    background-color: rgba(0, 0, 0, 0.92);
+    background-image: linear-gradient(to bottom, rgba(0, 255, 255, 0) 0%, rgba(255, 16, 240, 0.50) 36%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 16, 240, 0.50) 64%, rgba(0, 255, 255, 0) 100%);
+    background-size: 4px 200px;
+    background-position: 50% -200px;
+    background-repeat: no-repeat;
+    animation: packet-run-v 16s steps(110, end) infinite, trace-live-v 9s steps(6, end) infinite;
+}
+
+/* The packet, vertical: the comet runs down the rail and holds at the
+ * bottom, same 16s rhythm as the horizontal packet-run. It travels in
+ * the first 11% of the cycle, then waits — a pulse, not a crawl. */
+@keyframes packet-run-v {
+    0% {
+        background-position: 50% -200px;
+    }
+    11% {
+        background-position: 50% 800px;
+    }
+    100% {
+        background-position: 50% 800px;
+    }
+}
+
+/* The trace, vertical: the inner edge cycles cyan -> pink -> green,
+ * same 9s rhythm as the horizontal trace-live. Border only. */
+@keyframes trace-live-v {
+    0% {
+        border-color: rgba(0, 255, 255, 0.55);
+    }
+    33% {
+        border-color: rgba(255, 16, 240, 0.55);
+    }
+    66% {
+        border-color: rgba(57, 255, 20, 0.55);
+    }
+    100% {
+        border-color: rgba(0, 255, 255, 0.55);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (patchbay) — end === */

@@ -1,0 +1,51 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — ghost
+ * ----------------------------------------------------------------------------
+ * A ghost, stood upright. The horizontal bar is transparent — no
+ * background, no border, no shadow — and the modules themselves tear:
+ * the text flickers white -> pink for a frame, then back, like a signal
+ * dropping out. The vertical rail keeps the transparency and the tear;
+ * the hairline is the only thing holding the rail together, and it keeps
+ * breathing.
+ *
+ * Keeps the generic hairline (rail-breathe): the tear touches only the
+ * text colour, so it never fights the border. Drops the scanlines — a
+ * ghost has no texture.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (ghost) — begin === */
+
+window#waybar {
+    background: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    animation: rail-breathe 6s steps(2, end) infinite alternate, ghost-tear-v 7s steps(8, end) infinite;
+}
+
+/* The tear, vertical: the text flickers white -> pink for a single
+ * frame and back, same stutter as the horizontal ghost-tear. Colour
+ * only — the border is the hairline's to breathe. */
+@keyframes ghost-tear-v {
+    0% {
+        color: @nw;
+    }
+    38% {
+        color: @nw;
+    }
+    39% {
+        color: @np;
+    }
+    41% {
+        color: @np;
+    }
+    42% {
+        color: @nw;
+    }
+    100% {
+        color: @nw;
+    }
+}
+
+/* === navi-bar: vertical theme fragment (ghost) — end === */

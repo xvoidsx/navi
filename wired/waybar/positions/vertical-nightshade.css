@@ -31,6 +31,7 @@ window#waybar {
     background-size: 100% 200%, 100% 200%, 100% 200%;
     background-position: 50% 0%, 50% 100%, 50% 50%;
     background-repeat: no-repeat;
+    box-shadow: 0 0 22px rgba(224, 27, 143, 0.16), inset 0 0 18px rgba(139, 92, 246, 0.08);
     animation: aurora-drift-v 38s ease-in-out infinite alternate,
         rail-breathe 6s steps(2, end) infinite alternate;
 }

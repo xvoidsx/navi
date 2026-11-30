@@ -1,0 +1,38 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — hollow
+ * ----------------------------------------------------------------------------
+ * A hollow, stood upright. The horizontal bar is transparent — no
+ * background, no border, no shadow — and the modules breathe off-white
+ * and tear for a frame, like a hollow signal. The vertical rail keeps
+ * the transparency and the breathe; the hairline is the only thing
+ * holding the rail together, and it keeps breathing in the off-white.
+ *
+ * Keeps the generic hairline (rail-breathe): the breathe touches only
+ * the text colour, so it never fights the border. Drops the scanlines —
+ * a hollow has no texture.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (hollow) — begin === */
+
+window#waybar {
+    background: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    animation: rail-breathe 6s steps(2, end) infinite alternate, hollow-breathe-v 9s ease-in-out infinite alternate;
+}
+
+/* The breathe, vertical: the text warms from dim to ink and back, same
+ * slow ease as the horizontal hollow-breathe. Colour only — the border
+ * is the hairline's to breathe. */
+@keyframes hollow-breathe-v {
+    from {
+        color: @hw-dim;
+    }
+    to {
+        color: @hw-ink;
+    }
+}
+
+/* === navi-bar: vertical theme fragment (hollow) — end === */

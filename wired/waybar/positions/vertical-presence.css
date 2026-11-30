@@ -1,0 +1,36 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — presence
+ * ----------------------------------------------------------------------------
+ * Presence, stood upright. The horizontal bar IS the generic motion —
+ * scanlines crawling, the hairline breathing — so the vertical rail
+ * already moves like presence. This fragment adds the one thing the
+ * generic doesn't carry: the eye pulse. The focused workspace's pink
+ * eye swells and settles, the way the horizontal eye does.
+ *
+ * Keeps the generic motion (scan-crawl-v + rail-breathe) and adds the
+ * eye pulse on the focused workspace button — a different element, so
+ * it never fights the hairline.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (presence) — begin === */
+
+#workspaces button.focused,
+#workspaces button.active {
+    animation: eye-pulse-v 3s ease-in-out infinite alternate;
+}
+
+/* The eye pulse, vertical: the focused workspace's inner edge swells
+ * pink and settles, same 3s ease as the horizontal eye-pulse. Border
+ * only, on the button — the bar's hairline is untouched. */
+@keyframes eye-pulse-v {
+    from {
+        border-right-color: rgba(255, 16, 240, 0.45);
+        border-left-color: rgba(255, 16, 240, 0.45);
+    }
+    to {
+        border-right-color: rgba(255, 16, 240, 0.95);
+        border-left-color: rgba(255, 16, 240, 0.95);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (presence) — end === */

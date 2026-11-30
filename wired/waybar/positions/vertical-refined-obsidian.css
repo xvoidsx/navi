@@ -1,0 +1,38 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — refined-obsidian
+ * ----------------------------------------------------------------------------
+ * Polished black glass, stood upright. The horizontal bar is a deep
+ * obsidian slab with a rounded frame whose border breathes green ->
+ * pink over 5.5s in hard steps, over a soft pink wash and a drop shadow.
+ * The vertical rail keeps the slab, the rounded frame, the pink wash,
+ * and the breathing border — the white accent is the point, so the eye
+ * stays white here.
+ *
+ * Replaces the generic motion: the border breathe is the border
+ * animation now (two animations on border-color would fight). Drops the
+ * scanlines — the obsidian is the texture here.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (refined-obsidian) — begin === */
+
+window#waybar {
+    background-color: rgba(10, 5, 11, 0.92);
+    background-image: linear-gradient(to right, rgba(255, 16, 240, 0.10) 0%, rgba(255, 16, 240, 0) 18%, rgba(255, 16, 240, 0) 82%, rgba(255, 16, 240, 0.10) 100%);
+    border: 1px solid rgba(57, 255, 20, 0.44);
+    border-radius: 15px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.86), 0 0 20px rgba(255, 16, 240, 0.12);
+    animation: border-breath-v 5.5s steps(4, end) infinite;
+}
+
+/* The border breathe, vertical: the frame runs green -> pink in hard
+ * steps, same 5.5s rhythm as the horizontal border-breath. Border only. */
+@keyframes border-breath-v {
+    0% {
+        border-color: rgba(57, 255, 20, 0.34);
+    }
+    100% {
+        border-color: rgba(255, 16, 240, 0.54);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (refined-obsidian) — end === */

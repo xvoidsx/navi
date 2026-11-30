@@ -1,0 +1,61 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — jack-panel
+ * ----------------------------------------------------------------------------
+ * A modular panel, stood upright. The horizontal bar is a dark plate
+ * with a brushed sheen and a signal pulse — a bright comet — travelling
+ * the cable along the bottom, while the cable itself drifts pink ->
+ * cyan -> green. The vertical rail keeps the plate and the sheen, and
+ * the signal runs DOWN the rail instead, with the cable drifting on the
+ * inner edge.
+ *
+ * Replaces the generic motion: the signal and the cable are the border
+ * and background animations now (the cable touches border-color, so it
+ * replaces the hairline). Drops the scanlines — the plate is the texture
+ * here.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (jack-panel) — begin === */
+
+window#waybar {
+    background-color: rgba(11, 7, 16, 0.92);
+    background-image: linear-gradient(to bottom, rgba(0, 255, 255, 0) 0%, rgba(255, 16, 240, 0.55) 40%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 16, 240, 0.55) 60%, rgba(0, 255, 255, 0) 100%), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 45%, rgba(0, 0, 0, 0.10) 100%);
+    background-size: 4px 200px, 100% 100%;
+    background-position: 50% -200px, 0 0;
+    background-repeat: no-repeat, no-repeat;
+    box-shadow: 0 0 12px rgba(255, 16, 240, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: signal-pulse-v 14s steps(90, end) infinite, cable-drift-v 11s steps(4, end) infinite;
+}
+
+/* The signal, vertical: the comet runs down the rail and holds at the
+ * bottom, same 14s rhythm as the horizontal signal-pulse. It travels in
+ * the first 12% of the cycle, then waits. The sheen stays put. */
+@keyframes signal-pulse-v {
+    0% {
+        background-position: 50% -200px, 0 0;
+    }
+    12% {
+        background-position: 50% 800px, 0 0;
+    }
+    100% {
+        background-position: 50% 800px, 0 0;
+    }
+}
+
+/* The cable, vertical: the inner edge drifts pink -> cyan -> green,
+ * same 11s rhythm as the horizontal cable-drift. Border only. */
+@keyframes cable-drift-v {
+    0% {
+        border-color: rgba(255, 16, 240, 0.62);
+    }
+    33% {
+        border-color: rgba(0, 255, 255, 0.62);
+    }
+    66% {
+        border-color: rgba(57, 255, 20, 0.62);
+    }
+    100% {
+        border-color: rgba(255, 16, 240, 0.62);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (jack-panel) — end === */

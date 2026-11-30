@@ -1,0 +1,39 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — voids
+ * ----------------------------------------------------------------------------
+ * A pink aurora over the void, stood upright. The horizontal bar carries
+ * three aurora lobes — pink, cyan, green — drifting sideways across a
+ * near-black bar with a soft pink glow. The vertical rail keeps the three
+ * lobes and lets them drift up and down instead, same 15s ease, and the
+ * hairline keeps breathing with them.
+ *
+ * Keeps the generic hairline (rail-breathe): the aurora moves only the
+ * background, so it never fights the border. Drops the scanlines — the
+ * aurora is the texture here.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (voids) — begin === */
+
+window#waybar {
+    background-color: rgba(3, 3, 5, 0.92);
+    background-image: radial-gradient(ellipse 60% 120% at 15% 0%, rgba(255, 16, 240, 0.07) 0%, rgba(255, 16, 240, 0) 70%), radial-gradient(ellipse 60% 120% at 85% 0%, rgba(0, 255, 255, 0.06) 0%, rgba(0, 255, 255, 0) 70%), radial-gradient(ellipse 80% 100% at 50% 100%, rgba(57, 255, 20, 0.04) 0%, rgba(57, 255, 20, 0) 70%);
+    background-size: 220% 100%, 220% 100%, 220% 100%;
+    border: 1px solid rgba(255, 16, 240, 0.22);
+    border-radius: 8px;
+    box-shadow: 0 0 24px rgba(255, 16, 240, 0.14), 0 0 60px rgba(0, 255, 255, 0.05);
+    animation: aurora-v 15s ease-in-out infinite alternate, rail-breathe 6s steps(2, end) infinite alternate;
+}
+
+/* The aurora, vertical: the three lobes drift up and down instead of
+ * sideways, same 15s ease as the horizontal aurora. Background only —
+ * the border is the hairline's to breathe. */
+@keyframes aurora-v {
+    from {
+        background-position: 0% 0, 100% 0, 50% 0;
+    }
+    to {
+        background-position: 0% 100%, 0% 100%, 50% 100%;
+    }
+}
+
+/* === navi-bar: vertical theme fragment (voids) — end === */

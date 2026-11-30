@@ -1,0 +1,41 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — crt-scope
+ * ----------------------------------------------------------------------------
+ * A phosphor scope, stood upright. The horizontal bar is a dark green
+ * vignette whose border breathes phosphor green (bright, dim, bright
+ * over 9s in hard steps). The vertical rail keeps the vignette and the
+ * phosphor breathe, and the border stays the scope's green. No scanlines
+ * here — the horizontal scope has none; the vignette and the breathe are
+ * the whole instrument.
+ *
+ * Replaces the generic motion: the phosphor breathe is the border
+ * animation now (two animations on border-color would fight), and the
+ * vignette replaces the scanline texture.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (crt-scope) — begin === */
+
+window#waybar {
+    background-color: rgba(2, 10, 2, 0.92);
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 8%, rgba(0, 0, 0, 0) 92%, rgba(0, 0, 0, 0.55) 100%);
+    border: 1px solid rgba(57, 255, 20, 0.32);
+    border-radius: 4px;
+    box-shadow: 0 0 14px rgba(57, 255, 20, 0.20), inset 0 0 26px rgba(57, 255, 20, 0.08);
+    animation: phosphor-v 9s steps(4, end) infinite;
+}
+
+/* The phosphor breathe, vertical: the border brightens and dims in hard
+ * steps, same 9s rhythm as the horizontal phosphor. Border only. */
+@keyframes phosphor-v {
+    0% {
+        border-color: rgba(57, 255, 20, 0.32);
+    }
+    50% {
+        border-color: rgba(57, 255, 20, 0.16);
+    }
+    100% {
+        border-color: rgba(57, 255, 20, 0.32);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (crt-scope) — end === */

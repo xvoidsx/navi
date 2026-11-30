@@ -1,0 +1,21 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — monolith
+ * ----------------------------------------------------------------------------
+ * A monolith, stood upright. The horizontal bar is a solid slab — no
+ * motion, no texture, just a dark plate with a hairline edge. The
+ * vertical rail is the same: a solid slab, no motion at all. This
+ * fragment exists to switch the generic motion OFF, because a monolith
+ * that crawls or breathes is not a monolith.
+ *
+ * Kills the generic motion entirely: no scanlines, no hairline breathe,
+ * no animation. The slab is the whole statement.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (monolith) — begin === */
+
+window#waybar {
+    background-image: none;
+    animation: none;
+}
+
+/* === navi-bar: vertical theme fragment (monolith) — end === */

@@ -1,0 +1,41 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — afterglow
+ * ----------------------------------------------------------------------------
+ * A warm pink afterglow, stood upright. The horizontal bar breathes a
+ * soft pink halo (the box-shadow swelling and settling over 8s) over a
+ * pink wash that fades down from the top and a glow pooled in the
+ * middle. The vertical rail keeps the wash, the pooled glow, and the
+ * breathing halo; the hairline keeps breathing with it.
+ *
+ * Keeps the generic hairline (rail-breathe): the breathe touches only
+ * the shadow, so it never fights the border. Drops the scanlines — the
+ * pink wash is the texture here.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (afterglow) — begin === */
+
+window#waybar {
+    background-color: rgba(13, 7, 20, 0.92);
+    background-image: linear-gradient(to bottom, rgba(255, 16, 240, 0.10) 0%, rgba(255, 16, 240, 0.02) 30%, rgba(0, 0, 0, 0) 60%), linear-gradient(to right, rgba(20, 10, 30, 0) 0%, rgba(40, 12, 52, 0.35) 50%, rgba(20, 10, 30, 0) 100%);
+    border: 1px solid rgba(255, 16, 240, 0.25);
+    border-radius: 6px;
+    box-shadow: 0 0 18px rgba(255, 16, 240, 0.16), inset 0 1px 0 rgba(255, 230, 251, 0.08);
+    animation: afterglow-breathe-v 8s ease-in-out infinite, rail-breathe 6s steps(2, end) infinite alternate;
+}
+
+/* The breathe, vertical: the halo swells and settles, same 8s ease as
+ * the horizontal afterglow-breathe. Shadow only — the border is the
+ * hairline's to breathe. */
+@keyframes afterglow-breathe-v {
+    0% {
+        box-shadow: 0 0 18px rgba(255, 16, 240, 0.16), inset 0 1px 0 rgba(255, 230, 251, 0.08);
+    }
+    50% {
+        box-shadow: 0 0 26px rgba(255, 16, 240, 0.24), inset 0 1px 0 rgba(255, 230, 251, 0.08);
+    }
+    100% {
+        box-shadow: 0 0 18px rgba(255, 16, 240, 0.16), inset 0 1px 0 rgba(255, 230, 251, 0.08);
+    }
+}
+
+/* === navi-bar: vertical theme fragment (afterglow) — end === */

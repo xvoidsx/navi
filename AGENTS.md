@@ -557,17 +557,26 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   accent by definition in every theme, so the eye is now the accent
   everywhere (white only where white IS the accent: refined-obsidian,
   hollow). Caught by Raven's screenshot on neon-tube, 30 Nov.
-- **Per-theme vertical motion (2026-11-29).** A theme's signature motion
-  in vertical lives in its own fragment, `wired/waybar/positions/
-  vertical-<theme>.css`, appended AFTER the generic fragment by both
-  composers so its `window#waybar` animation wins. Wired glitches the
-  hairline white->pink->cyan (`wired-glitch-v`, keeps the scanlines);
-  matrix rains down the rail (`rain-fall-v`, replaces the scanlines);
-  nightshade's aurora drifts vertically (`aurora-drift-v`, replaces the
-  scanlines). Matrix and nightshade keep `rail-breathe` on the border;
-  wired's glitch replaces it (two animations on border-color would
-  fight). Themes without a fragment file keep the generic motion.
-  Both composers resolve the per-theme fragment the same way (user
+- **Per-theme vertical motion (2026-11-29 → all 15, 2026-11-30).** A theme's
+  signature motion in vertical lives in its own fragment, `wired/waybar/
+  positions/vertical-<theme>.css`, appended AFTER the generic fragment by
+  both composers so its `window#waybar` animation wins. Every theme has
+  one now (30 Nov): wired glitches the hairline white->pink->cyan;
+  matrix rains two falls (bright head + faint dense second) with a green
+  glow; nightshade's aurora drifts vertically with a berry glow; neon-tube
+  IS the glowing tube (rounded 16px frame, pink->cyan->green glow cycle);
+  glass is frosted with a top-edge sheen; afterglow breathes a pink halo;
+  voids drifts a pink aurora; crt-scope breathes phosphor green over a
+  vignette; patchbay runs a comet down the rail with a cycling trace;
+  jack-panel runs a signal down the plate with a drifting cable; refined-
+  obsidian breathes its frame green->pink; ghost tears its text; hollow
+  breathes its text; monolith is a static slab (its fragment switches the
+  generic motion OFF); presence keeps the generic motion and adds the eye
+  pulse on the focused workspace. Rule: a fragment that touches border-
+  color REPLACES rail-breathe (two border animations would fight); one
+  that touches only shadow or background KEEPS it. Fragments never set
+  font-size/padding/margin/min-width — the slim layout is the generic's
+  job. Both composers resolve the per-theme fragment the same way (user
   shadows system) and concatenate theme + generic + per-theme, so they
   stay byte-identical. `navi-bar`'s custom-theme path strips both the
   generic and the per-theme fragment blocks (regex matches
