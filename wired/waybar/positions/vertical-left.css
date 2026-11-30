@@ -5,10 +5,11 @@
  * the active theme in the live style.css by navi-bar (and by navi-theme,
  * so a theme switch keeps the bar vertical).
  *
- * Theme-agnostic on purpose: no theme colours here. The workspace eye
- * follows currentColor, so whatever the theme paints the focused
- * workspace becomes the side indicator — and it pulses with the theme's
- * own eye-pulse, because currentColor tracks the animated color.
+ * Theme-agnostic on purpose: no theme colours here, except the one the
+ * theme itself defines. The workspace eye is @navi-accent — the theme's
+ * own accent — because currentColor is the focused button's TEXT colour,
+ * and in half the themes that is white (neon-tube, patchbay, nightshade,
+ * wired, glass), which turned the eye into a white stripe.
  *
  * What changes, and why:
  * - the bar's edge border moves from the bottom to the inner edge (right,
@@ -134,7 +135,7 @@ window#waybar {
 #workspaces button.focused,
 #workspaces button.active {
     border-bottom-color: transparent;
-    border-right-color: currentColor;
+    border-right-color: @navi-accent;
 }
 
 /* === navi-bar: vertical fragment (left) — end === */

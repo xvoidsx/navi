@@ -100,7 +100,7 @@ window#waybar {
 #workspaces button.focused,
 #workspaces button.active {
     border-bottom-color: transparent;
-    border-left-color: currentColor;
+    border-left-color: @navi-accent;
 }
 
 /* === navi-bar: vertical fragment (right) — end === */
