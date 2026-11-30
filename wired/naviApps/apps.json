@@ -1713,6 +1713,18 @@
     "icon": "🎭"
   },
   {
+    "id": "native-ladybird",
+    "name": "Ladybird",
+    "summary": "A truly independent browser — its own engine, built from scratch. Alpha, from Ladybird's own apt repo.",
+    "category": "Internet",
+    "source": "native",
+    "package": "ladybird",
+    "install": "navi-extras --install ladybird",
+    "remove": "doas apt remove -y ladybird",
+    "homepage": "https://ladybird.org/",
+    "icon": "🐞"
+  },
+  {
     "id": "native-helium",
     "name": "Helium",
     "summary": "Minimal, ungoogled Chromium — fast, private, productized. The likely accela base.",

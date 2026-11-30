@@ -408,6 +408,15 @@ ships **inlined** as `wired/naviApps/catalog.js`, generated from
 `apps.json` by `wired/naviApps/build-catalog.sh`. **Re-run the script and
 push BOTH files whenever `apps.json` changes.**
 
+- **Ladybird (2026-11-30):** in the catalog as `native-ladybird`,
+  installed from Ladybird's own APT repo (Noble/24.04) via
+  `scripts/installers/ladybird-installer.sh` — NOT Flatpak, per Raven's
+  packaging call. The Noble repo works on trixie (Raven runs it that way).
+  No direct .deb download exists; the repo is the vendor route. naviApps
+  now carries all three engines: Chromium (Brave), Firefox, Ladybird.
+  WebKit is deliberately absent — nothing besides GNOME Web, and navi
+  won't pull in GNOME stuff just for it.
+
 - **Pass the app object to every card helper.** A bare `${badgeFor()}`
   threw on `a.source` and stuck the whole store on "loading curated apps"
   — one uncaught TypeError kills the first render.

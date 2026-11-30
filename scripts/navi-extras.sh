@@ -32,6 +32,7 @@ EXTRAS=(
   "edge-dev|Microsoft Edge Dev|Weekly dev-channel Edge builds, from Microsoft's own apt repo|command -v microsoft-edge-dev >/dev/null 2>&1|msedge-dev-installer.sh|"
   "zen|Zen Browser|The beautiful Firefox-based browser, via Flathub|flatpak list --user --app 2>/dev/null | grep -q io.github.zen_browser.zen|zen-installer.sh|"
   "vivaldi|Vivaldi|The power-user's Chromium browser, from Vivaldi's own apt repo|command -v vivaldi-stable >/dev/null 2>&1|vivaldi-installer.sh|"
+  "ladybird|Ladybird|A truly independent browser — its own engine, built from scratch. Alpha, from Ladybird's own apt repo|command -v ladybird >/dev/null 2>&1|ladybird-installer.sh|"
   "qutebrowser|qutebrowser|The keyboard-driven Vim-like browser — never touch the mouse|command -v qutebrowser >/dev/null 2>&1|qutebrowser-installer.sh|"
   "nyxt|Nyxt|The hacker's keyboard-driven browser, extensible in Lisp|command -v nyxt >/dev/null 2>&1|nyxt-installer.sh|"
   "lynx|Lynx|The classic terminal web browser — the web at the speed of text|command -v lynx >/dev/null 2>&1|lynx-installer.sh|"
