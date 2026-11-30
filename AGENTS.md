@@ -548,6 +548,20 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `@navi-accent-faint` which each theme defines). It is theme-agnostic by
   design. Reload is a full waybar restart, not SIGUSR2 — same @keyframes lesson
   as the theme switcher.
+- **Window title, stacked, in the vertical rail (2026-11-30).** The gap
+  between the workspaces and the clock holds the focused window's title,
+  one character per line, the way the title sits beside the workspaces
+  in horizontal mode. `wired/waybar/window-title-vertical.sh` is a
+  long-running Python script (named .sh so install.sh's chmod picks it
+  up, like audio-status.sh): it re-emits on sway window events (focus,
+  title, new, close), no polling, and prints one waybar-JSON object per
+  line. The title is capped at 20 characters (~243px at the rail's 10px
+  font) so a long tab title can't push the clock off the rail; the full
+  title lives in the tooltip. The module is `custom/window-title` in
+  modules-left, after the workspaces. Height budget with a full 20-char
+  title is ~680px in a 768px rail. Revert by removing the module from
+  modules-left in config-vertical.jsonc (the script then simply never
+  runs).
 - **Flat status modules in vertical (2026-11-30, the bunching fix).**
   Every theme styles its status modules as rounded cells (background +
   border + radius) for the horizontal bar, where a row of cells reads
