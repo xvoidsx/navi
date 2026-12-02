@@ -179,7 +179,9 @@ on gconf2 (removed from Debian trixie entirely — apt refuses the install). The
   removed.
 - **cyberia is the default TUI Matrix client** — xvoidsx's fork of pkulak's
   matui (`setup_cyberia`), GPL-2.0. A fork of Sable stays an easy escape
-  hatch, not the plan.
+  hatch, not the plan. **1.3.0 (2026-11-29)** — 11 nightshadeNeon effects
+  (`:effects` toggle), logout fix, 90 tests passing. Raven calls it the
+  premier terminal Matrix client.
 
 ## install.sh — installer and deployer
 
@@ -652,3 +654,8 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `vertical (theme )?fragment`) so a stale theme motion never lingers.
   `deploy_waybar_positions` already globs `*.css`, so new per-theme
   fragments deploy with no installer change.
+- **presence is the default waybar theme (2026-11-28).** The default
+  `navi-theme` pick; the other fourteen are a `Mod1+t` away.
+- **Default wallpaper: neon-lain (2026-11-28).** Luna's neon Lain art is
+  the default wallpaper and gifpaper; her voidspace portrait joins the
+  picker as a second option. Both are the outpaint versions.
