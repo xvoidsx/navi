@@ -15,7 +15,7 @@
 //   configuration block added: show-icons so rofi honours the icon field
 
 configuration {
-    font: "Noto Sans 13";
+    font: "OpenMono 13";
     show-icons: true;
     display-drun: "Apps";
 }

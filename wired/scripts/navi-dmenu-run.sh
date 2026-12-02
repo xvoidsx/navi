@@ -5,7 +5,7 @@
 set -u
 
 MOD_OPEN="/usr/share/navi/wired/waybar/mod-open.sh"
-DMENU="dmenu -fn NotoSans-10 -i -nb black -nf pink -sb green -sf red"
+DMENU="dmenu -fn OpenMono-10 -i -nb black -nf pink -sb green -sf red"
 
 # Build the candidate list: PATH binaries
 BINLIST=$(printf '%s' "$PATH" | tr ':' '\n' | xargs -I{} ls -1 {} 2>/dev/null | sort -u)

@@ -17,7 +17,7 @@ if [ "${1:-}" = "--area" ]; then
     MODE="Select Area"
 else
     MODE=$(printf "Select Area\nSelect Window\nGrab Entire Screen" \
-        | dmenu -fn "NotoSans-10" -i -nb black -nf pink -sb green -sf red -p "navishot: ") || exit 0
+        | dmenu -fn "OpenMono-10" -i -nb black -nf pink -sb green -sf red -p "navishot: ") || exit 0
     [ -z "$MODE" ] && exit 0
 fi
 
