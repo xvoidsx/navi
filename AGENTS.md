@@ -494,6 +494,16 @@ night, v0.2.3-openmono). OpenMono 1.001, Anomaly, OFL, built on Iosevka.
   editor/UI mono is **"OpenMono"** (conky, SDDM greeter, qutebrowser,
   sumi). Don't mix them: the base font draws some symbols two cells
   wide, which is fine in an editor and wrong in a terminal.
+- **UI-mono sweep (1 Dec):** OpenMono also covers the sway/i3
+  tabbed/stacked title bars (`font pango:OpenMono 10`), dmenu, rofi,
+  dunst, polybar (`font-0`), the switcher, the volume OSD, the lock
+  screen (`nslock.sh` — ImageMagick `OpenMono-Bold/Regular/Italic`
+  plus swaylock `--font "OpenMono"`), qutebrowser UI + startpage, and
+  naviApps. **Noto Sans deliberately remains** in three places: the GTK
+  `gtk-font-name` (making every GTK app mono would be wrong), the
+  waybar font stack (Noto Sans + Symbols2 stay as glyph-coverage
+  fallbacks for CJK/rare symbols), and qutebrowser's
+  `c.fonts.web.family.standard` (web content needs a proportional font).
 - **Delivery:** `install.sh`'s `setup_fonts()` downloads both at install
   time. Nerd comes as the release zip (`OpenMonoNerd-1.001.zip`) and is
   unzipped with `-j` to flatten it — the zip nests its TTFs under

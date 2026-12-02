@@ -240,9 +240,9 @@ def show(outdir):
                                padding: 8px; }
         #navi-switcher .tile.selected { border-color: #ff10f0;
                                         background-color: #1e1224; }
-        #navi-switcher .tile-title { color: #f2ecf5; font: 12px "Noto Sans", sans-serif; }
-        #navi-switcher .tile-ws { color: #8a8a96; font: 10px "Noto Sans", sans-serif; }
-        #navi-switcher .tile-app { color: #39ff14; font: 10px "Noto Sans", sans-serif; }
+        #navi-switcher .tile-title { color: #f2ecf5; font: 12px "OpenMono", sans-serif; }
+        #navi-switcher .tile-ws { color: #8a8a96; font: 10px "OpenMono", sans-serif; }
+        #navi-switcher .tile-app { color: #39ff14; font: 10px "OpenMono", sans-serif; }
     """)
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), css,

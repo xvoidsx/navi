@@ -37,20 +37,20 @@ render() {
 	magick "$src" "${CAP[@]}" \
 	  -evaluate multiply 0.75 \
 	  -scale 10% -blur 0x8 -scale 1000% \
-	  -font "Noto-Sans-Bold" -pointsize 120 -fill "$GREEN" \
+	  -font "OpenMono-Bold" -pointsize 120 -fill "$GREEN" \
 	  -gravity North -annotate +0+60 "navi" \
-	  -font "Noto-Sans-Bold" -pointsize 18 -fill "$GREEN" \
+	  -font "OpenMono-Bold" -pointsize 18 -fill "$GREEN" \
 	  -gravity North -annotate +0+250 "type your password to return:" \
 	  -scale 25% -blur 0x8 -scale 400% \
-	  -font "Noto-Sans-Bold" -pointsize 120 -fill "$PINK" \
+	  -font "OpenMono-Bold" -pointsize 120 -fill "$PINK" \
 	  -gravity North -annotate +0+60 "navi" \
-	  -font "Noto-Sans-Regular" -pointsize 20 -fill "$CYAN" \
+	  -font "OpenMono-Regular" -pointsize 20 -fill "$CYAN" \
 	  -gravity North -annotate +0+200 "$(date +'%A %d %B %Y')" \
-	  -font "Noto-Sans-Bold" -pointsize 18 -fill "$GREEN" \
+	  -font "OpenMono-Bold" -pointsize 18 -fill "$GREEN" \
 	  -gravity North -annotate +0+250 "type your password to return:" \
-	  -font "Noto-Sans-Regular" -pointsize 22 -fill "rgba(255,255,255,0.65)" \
+	  -font "OpenMono-Regular" -pointsize 22 -fill "rgba(255,255,255,0.65)" \
 	  -gravity South -annotate +0+170 "$QUOTE_WRAPPED" \
-	  -font "Noto-Sans-Italic" -pointsize 12 -fill "rgba(255,16,240,0.60)" \
+	  -font "OpenMono-Italic" -pointsize 12 -fill "rgba(255,16,240,0.60)" \
 	  -gravity South -annotate +0+132 "- serial experiments lain" \
 	  -strip \
 	  "$dst"
@@ -77,7 +77,7 @@ swaylock "${IMAGES[@]}" \
   	--indicator-idle-visible \
   	--indicator-radius 75 \
   	--indicator-thickness 10 \
-  	--font "Noto Sans" \
+  	--font "OpenMono" \
   	--font-size 22 \
   	--ring-color "$PINK" \
   	--ring-ver-color "$CYAN" \

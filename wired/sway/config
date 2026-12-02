@@ -83,7 +83,7 @@ client.unfocused        #222222 #000000 #ff3131 #ffffff #222222
 
 ##############################################################################
 # Font for window titles.
-font pango:Noto Sans 10
+font pango:OpenMono 10
 
 # enable mouse warping when changing windows with the keyboard.
 #mouse_warping container
@@ -142,7 +142,7 @@ bindsym $mod+Shift+g exec --no-startup-id "swaymsg 'gaps inner all set 0; gaps o
 
 # navi launchers
 bindsym $mod+d exec navi-dmenu-run
-bindsym $mod+Shift+a exec --no-startup-id i3-dmenu-desktop --dmenu='dmenu -fn "NotoSans-10" -i -nb black -nf pink -sb green -sf red -p "nightshade - Applications List: "'
+bindsym $mod+Shift+a exec --no-startup-id i3-dmenu-desktop --dmenu='dmenu -fn "OpenMono-10" -i -nb black -nf pink -sb green -sf red -p "nightshade - Applications List: "'
 bindsym $mod+Tab exec --no-startup-id "rofi -show combi -combi-modi window,drun,run"
 # Alt+Tab: thumbnail window switcher (single-flight; repeat = next tile).
 bindsym --no-repeat Mod1+Tab exec --no-startup-id /usr/share/navi/wired/scripts/navi-switcher.sh

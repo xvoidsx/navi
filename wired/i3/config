@@ -70,7 +70,7 @@ client.focused_inactive #333333 #000000 #00ffff #ffffff #333333
 client.unfocused        #222222 #000000 #ff3131 #ffffff #222222
 
 # Window title font
-font pango:Noto Sans 10
+font pango:OpenMono 10
 
 
 ################################################################
@@ -184,10 +184,10 @@ bindsym $mod+Shift+g exec --no-startup-id "i3-msg 'gaps inner all set 0; gaps ou
 ################################################################
 
 # Command launcher
-bindsym $mod+d exec --no-startup-id "dmenu_run -fn 'NotoSans-10' -nb black -nf pink -sb green -sf red -p 'nightshade - run command: '"
+bindsym $mod+d exec --no-startup-id "dmenu_run -fn 'OpenMono-10' -nb black -nf pink -sb green -sf red -p 'nightshade - run command: '"
 
 # Applications
-bindsym $mod+Shift+a exec --no-startup-id "i3-dmenu-desktop --dmenu='dmenu -fn \"NotoSans-10\" -i -nb black -nf pink -sb green -sf red -p \"nightshade - Applications List: \"'"
+bindsym $mod+Shift+a exec --no-startup-id "i3-dmenu-desktop --dmenu='dmenu -fn \"OpenMono-10\" -i -nb black -nf pink -sb green -sf red -p \"nightshade - Applications List: \"'"
 
 # Rofi
 bindsym $mod+Tab exec --no-startup-id "rofi -show combi -combi-modi window,drun,run"

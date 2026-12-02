@@ -101,7 +101,7 @@ c.colors.prompts.fg = FG
 c.colors.prompts.selected.bg = PINK
 
 # Fonts — navi system typefaces
-c.fonts.default_family = "Noto Sans"
+c.fonts.default_family = "OpenMono"
 c.fonts.default_size = "10pt"
 c.fonts.web.family.standard = "Noto Sans"
 c.fonts.web.family.fixed = "OpenMono"
