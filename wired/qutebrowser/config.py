@@ -104,11 +104,11 @@ c.colors.prompts.selected.bg = PINK
 c.fonts.default_family = "Noto Sans"
 c.fonts.default_size = "10pt"
 c.fonts.web.family.standard = "Noto Sans"
-c.fonts.web.family.fixed = "JetBrains Mono"
+c.fonts.web.family.fixed = "OpenMono"
 # chrome UI in the terminal typeface — the full neon-terminal feel
-c.fonts.tabs.selected = "10pt JetBrains Mono"
-c.fonts.tabs.unselected = "10pt JetBrains Mono"
-c.fonts.statusbar = "10pt JetBrains Mono"
+c.fonts.tabs.selected = "10pt OpenMono"
+c.fonts.tabs.unselected = "10pt OpenMono"
+c.fonts.statusbar = "10pt OpenMono"
 
 # ── Behavior ──
 c.tabs.show = "multiple"
@@ -229,7 +229,7 @@ c.statusbar.padding = {"top": 4, "bottom": 4, "left": 8, "right": 8}
 # Hints styling
 c.hints.chars = "asdfghjkl"
 c.hints.uppercase = True
-c.fonts.hints = "bold 11pt JetBrains Mono"
+c.fonts.hints = "bold 11pt OpenMono"
 
 # Tab behaviour — Chrome-like: elide the middle of long titles and show a
 # tooltip with the full URL.

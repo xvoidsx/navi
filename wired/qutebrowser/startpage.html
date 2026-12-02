@@ -39,7 +39,7 @@
   /* Katakana rain (navi signature!) */
   #rain {
     position: absolute; inset: 0; opacity: 0.07; pointer-events: none;
-    font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--cyan);
+    font-family: 'OpenMono', monospace; font-size: 14px; color: var(--cyan);
     overflow: hidden; white-space: pre; line-height: 1.4;
   }
   .scanlines {
@@ -79,7 +79,7 @@
     text-shadow: 0 0 12px rgba(0,255,255,0.7);
   }
   .typed-line {
-    font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--green);
+    font-family: 'OpenMono', monospace; font-size: 13px; color: var(--green);
     height: 20px; margin-bottom: 28px; text-shadow: 0 0 8px rgba(57,255,20,0.5);
   }
   .typed-line::after { content: '▊'; animation: blink 1s step-end infinite; color: var(--pink); }
@@ -89,7 +89,7 @@
   #search {
     width: 100%; background: rgba(26,26,36,0.75); border: 1px solid #2a2a35;
     border-radius: 14px; padding: 14px 18px 14px 46px; color: #e0e0e0;
-    font-family: 'JetBrains Mono', monospace; font-size: 14px; outline: none;
+    font-family: 'OpenMono', monospace; font-size: 14px; outline: none;
     backdrop-filter: blur(12px); transition: all 0.25s ease;
   }
   #search::placeholder { color: #555; }
@@ -104,7 +104,7 @@
   }
   .search-wrap .slash {
     position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-    color: #555; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    color: #555; font-family: 'OpenMono', monospace; font-size: 12px;
     border: 1px solid #2a2a35; border-radius: 6px; padding: 2px 8px; pointer-events: none;
   }
   #search:focus + .slash { display: none; }
@@ -136,18 +136,18 @@
   a:hover .label { color: var(--pink); }
   .hint {
     margin-top: 36px; color: #555; font-size: 12px;
-    font-family: 'JetBrains Mono', monospace; position: relative;
+    font-family: 'OpenMono', monospace; position: relative;
   }
   .hint b { color: var(--pink); text-shadow: 0 0 8px rgba(255,45,149,0.6); }
   .hint span { color: var(--cyan); }
   .clock {
     position: absolute; top: 24px; right: 32px; z-index: 10;
-    font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--cyan);
+    font-family: 'OpenMono', monospace; font-size: 14px; color: var(--cyan);
     text-shadow: 0 0 10px rgba(0,255,255,0.5); letter-spacing: 2px;
   }
   .date-line {
     position: absolute; top: 24px; left: 32px; z-index: 10;
-    font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--pink);
+    font-family: 'OpenMono', monospace; font-size: 14px; color: var(--pink);
     text-shadow: 0 0 10px rgba(255,45,149,0.5); letter-spacing: 2px;
   }
 </style></head>

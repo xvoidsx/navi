@@ -46,7 +46,7 @@ Rectangle {
             id: clock
             Layout.alignment: Qt.AlignHCenter
             color: root.ink
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 64
             font.weight: Font.Light
             text: Qt.formatDateTime(new Date(), "HH:mm")
@@ -55,7 +55,7 @@ Rectangle {
             id: dateline
             Layout.alignment: Qt.AlignHCenter
             color: root.mute
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 16
             text: Qt.formatDateTime(new Date(), "dd MMMM")
         }
@@ -84,7 +84,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             text: "n a v i"
             color: root.ink
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 28
             font.weight: Font.DemiBold
         }
@@ -92,7 +92,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             text: "everybody has already entered the wired"
             color: root.mute
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 13
         }
 
@@ -106,7 +106,7 @@ Rectangle {
             model: userModel
             textRole: "name"
             currentIndex: userModel.lastIndex
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 15
         }
 
@@ -115,7 +115,7 @@ Rectangle {
             id: passwordBox
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 300
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 15
             echoMode: TextInput.Password
             passwordCharacter: "•"
@@ -139,7 +139,7 @@ Rectangle {
             model: sessionModel
             textRole: "name"
             currentIndex: sessionModel.lastIndex
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 14
         }
 
@@ -148,7 +148,7 @@ Rectangle {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 300
             text: "enter the wired →"
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 15
             font.weight: Font.DemiBold
             onClicked: sddm.login(userBox.currentText, passwordBox.text, sessionBox.currentIndex)
@@ -173,7 +173,7 @@ Rectangle {
             visible: false
             text: "that didn't work — try again"
             color: "#f87171"
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             font.pixelSize: 13
         }
 
@@ -196,17 +196,17 @@ Rectangle {
         spacing: 12
         Button {
             text: "reboot"
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             onClicked: sddm.reboot()
             background: Rectangle { color: "transparent"; border.color: root.mute; radius: 6 }
-            contentItem: Text { text: "reboot"; color: root.mute; font.family: "JetBrains Mono"; horizontalAlignment: Text.AlignHCenter }
+            contentItem: Text { text: "reboot"; color: root.mute; font.family: "OpenMono"; horizontalAlignment: Text.AlignHCenter }
         }
         Button {
             text: "shut down"
-            font.family: "JetBrains Mono"
+            font.family: "OpenMono"
             onClicked: sddm.powerOff()
             background: Rectangle { color: "transparent"; border.color: root.mute; radius: 6 }
-            contentItem: Text { text: "shut down"; color: root.mute; font.family: "JetBrains Mono"; horizontalAlignment: Text.AlignHCenter }
+            contentItem: Text { text: "shut down"; color: root.mute; font.family: "OpenMono"; horizontalAlignment: Text.AlignHCenter }
         }
     }
 
@@ -217,7 +217,7 @@ Rectangle {
         anchors.margins: 24
         text: "navi 1.3 \"mika\""
         color: root.mute
-        font.family: "JetBrains Mono"
+        font.family: "OpenMono"
         font.pixelSize: 12
     }
 }

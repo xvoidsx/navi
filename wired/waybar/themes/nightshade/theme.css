@@ -53,7 +53,7 @@
 @define-color ns-red-soft rgba(255, 77, 109, 0.55);
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", sans-serif;
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", sans-serif;
     font-size: 10px;
     font-weight: bold;
 }

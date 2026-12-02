@@ -2520,28 +2520,63 @@ setup_etcher() {
 
 # ---------------------------------------------------------------- fonts
 
-# JetBrainsMono Nerd Font: Debian ships no nerd-fonts packages, so we
-# download it from the upstream release. Provides the PUA glyphs Waybar
-# and lsd need (brightness icons, devicons). Matches the already-shipped
-# JetBrains Mono.
+# OpenMono: navi's mono font (1.001, Anomaly, OFL, built on Iosevka).
+# Debian ships no OpenMono package, so we download it from the upstream
+# release. OpenMono Nerd provides the PUA glyphs Waybar and lsd need
+# (brightness icons, devicons, 10,876 icons, one cell each) and is the
+# terminal font; OpenMono base is the editor/UI mono. The full base zip
+# is 50MB for 90 styles, so the base ships as the 5 individual TTFs we
+# need (Regular, Bold, Italic, Light, SemiBold) instead of the zip.
 setup_fonts() {
-  step "nerd fonts (JetBrainsMono Nerd Font)"
-  local font_dir="/usr/share/fonts/truetype/jetbrainsmono-nerd"
-  if [ -f "$font_dir/JetBrainsMonoNerdFont-Regular.ttf" ]; then
-    ok "JetBrainsMono Nerd Font already installed"
-    return 0
-  fi
-  $DOAS mkdir -p "$font_dir"
-  local tmp_zip="/tmp/JetBrainsMonoNerdFont.zip"
-  if wget -q -O "$tmp_zip" "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip"; then
-    $DOAS unzip -o -q "$tmp_zip" -d "$font_dir"
-    rm -f "$tmp_zip"
-    $DOAS fc-cache -f >/dev/null 2>&1 || true
-    ok "JetBrainsMono Nerd Font installed"
+  step "fonts (OpenMono Nerd + OpenMono)"
+  # OpenMono Nerd: the terminal font.
+  local nerd_dir="/usr/share/fonts/truetype/openmono-nerd"
+  if [ -f "$nerd_dir/OpenMonoNerd-Regular.ttf" ]; then
+    ok "OpenMono Nerd already installed"
   else
-    warn "could not download JetBrainsMono Nerd Font — skipping"
-    rm -f "$tmp_zip"
+    $DOAS mkdir -p "$nerd_dir"
+    local tmp_zip="/tmp/OpenMonoNerd-1.001.zip"
+    if wget -q -O "$tmp_zip" "https://github.com/anomalyco/openmono/releases/download/v1.001/OpenMonoNerd-1.001.zip"; then
+      # -j flattens: the zip nests its TTFs under OpenMonoNerd-1.001/ttf/.
+      $DOAS unzip -o -q -j "$tmp_zip" "OpenMonoNerd-1.001/ttf/*.ttf" -d "$nerd_dir"
+      rm -f "$tmp_zip"
+      ok "OpenMono Nerd installed"
+    else
+      warn "could not download OpenMono Nerd — skipping"
+      rm -f "$tmp_zip"
+    fi
   fi
+  # OpenMono base: the editor/UI mono, as the 5 TTFs we need.
+  local base_dir="/usr/share/fonts/truetype/openmono"
+  local styles="Regular Bold Italic Light SemiBold"
+  local missing=0
+  for s in $styles; do
+    [ -f "$base_dir/OpenMono-$s.ttf" ] || missing=1
+  done
+  if [ "$missing" = 0 ]; then
+    ok "OpenMono already installed"
+  else
+    $DOAS mkdir -p "$base_dir"
+    local failed=0
+    for s in $styles; do
+      if [ ! -f "$base_dir/OpenMono-$s.ttf" ]; then
+        if wget -q -O "/tmp/OpenMono-$s.ttf" "https://raw.githubusercontent.com/anomalyco/openmono/v1.001/fonts/OpenMono/ttf/OpenMono-$s.ttf"; then
+          $DOAS install -m 644 "/tmp/OpenMono-$s.ttf" "$base_dir/OpenMono-$s.ttf"
+          rm -f "/tmp/OpenMono-$s.ttf"
+        else
+          warn "could not download OpenMono-$s.ttf — skipping"
+          rm -f "/tmp/OpenMono-$s.ttf"
+          failed=1
+        fi
+      fi
+    done
+    if [ "$failed" = 0 ]; then
+      ok "OpenMono installed"
+    else
+      warn "OpenMono partially installed — some styles missing"
+    fi
+  fi
+  $DOAS fc-cache -f >/dev/null 2>&1 || true
 }
 
 # ---------------------------------------------------------------- identity

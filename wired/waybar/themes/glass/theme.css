@@ -39,7 +39,7 @@
 @define-color edge-bright rgba(255, 255, 255, 0.38);
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
     font-size: 10px;
     font-weight: bold;
 }

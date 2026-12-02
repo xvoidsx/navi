@@ -45,7 +45,7 @@
 @define-color nr #ff3131;
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
     font-size: 10px;
     font-weight: bold;
 }

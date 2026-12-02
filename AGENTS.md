@@ -483,6 +483,32 @@ works out of the box. Open thread: Hey Lain's STT is faster-whisper
 today — Moonshine is a candidate replacement, but bench it on real
 hardware before switching her over.
 
+## Mono font: OpenMono (2026-12-01)
+
+OpenMono is navi's default mono, replacing JetBrains Mono (Raven's call,
+1 Dec — he loves the font; it also became navidroid's default the same
+night, v0.2.3-openmono). OpenMono 1.001, Anomaly, OFL, built on Iosevka.
+
+- **Two family names, two slots.** Terminals use **"OpenMono Nerd"**
+  (10,876 icons, one cell each — foot, alacritty, kitty, waybar). The
+  editor/UI mono is **"OpenMono"** (conky, SDDM greeter, qutebrowser,
+  sumi). Don't mix them: the base font draws some symbols two cells
+  wide, which is fine in an editor and wrong in a terminal.
+- **Delivery:** `install.sh`'s `setup_fonts()` downloads both at install
+  time. Nerd comes as the release zip (`OpenMonoNerd-1.001.zip`) and is
+  unzipped with `-j` to flatten it — the zip nests its TTFs under
+  `OpenMonoNerd-1.001/ttf/`, and a plain unzip would bury them and
+  break the already-installed guard. Base comes as the 5 individual
+  TTFs we need (Regular, Bold, Italic, Light, SemiBold) from
+  `raw.githubusercontent.com` — the full base zip is 50MB for 90 styles.
+  Guards per file/dir so re-runs are cheap; `fc-cache` after.
+- **fonts-jetbrains-mono stays in the PKGS line for now** (fallback;
+  removing it is a separate later call).
+- **SDDM greeter is the one to eyeball:** it was a designed lock-screen
+  look in JetBrains Mono (Light and DemiBold weights). OpenMono has
+  Light 300 and SemiBold 600, which cover those weights — but check the
+  greeter on hardware after the swap.
+
 ## The one-sentence version
 
 Probe, don't guess; test the real shape on real hardware; preserve the

@@ -51,7 +51,7 @@
 @define-color pr-red-soft rgba(255, 85, 85, 0.50);
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", sans-serif;
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", sans-serif;
     font-size: 10px;
     font-weight: normal;
 }

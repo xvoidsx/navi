@@ -34,7 +34,7 @@
 @define-color faint rgba(242, 240, 234, 0.25);
 
 * {
-    font-family: "JetBrainsMono Nerd Font", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", monospace;
     font-size: 10px;
     font-weight: bold;
 }
