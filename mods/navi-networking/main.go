@@ -416,7 +416,38 @@ func isOpen(n Network) bool {
 	return n.Security == "" || n.Security == "--" || strings.EqualFold(n.Security, "OPEN")
 }
 
+// brokenProfileMarker is the nmcli error text for a saved Wi-Fi profile
+// whose 802-11-wireless-security section has no key-mgmt property. The
+// profile can never connect as-is, so it is the one case where the
+// repair (delete the profile, reconnect) is safe.
+const brokenProfileMarker = "802-11-wireless-security.key-mgmt: property is missing"
+
+// isBrokenProfileError reports whether a failed connect is the
+// malformed-profile case. It matches ONLY this error: a wrong password,
+// timeout, auth failure, or any other connect failure must never delete
+// the user's saved profile.
+func isBrokenProfileError(err error) bool {
+	if err == nil {
+		return false
+	}
+	return strings.Contains(err.Error(), brokenProfileMarker)
+}
+
 func connectNetwork(ctx context.Context, network Network, password string) error {
+	err := connectOnce(ctx, network, password)
+	if err == nil || !isBrokenProfileError(err) {
+		return err
+	}
+	// The saved profile is malformed and can never connect: delete it
+	// (profiles nmcli creates are named after the SSID) and retry once
+	// with the same password. If the delete itself fails — e.g. the
+	// profile was renamed — the retry still runs and surfaces the real
+	// error, so the delete is best-effort.
+	_, _ = runNmcli(ctx, "connection", "delete", network.SSID)
+	return connectOnce(ctx, network, password)
+}
+
+func connectOnce(ctx context.Context, network Network, password string) error {
 	args := []string{"device", "wifi", "connect", network.SSID}
 	if password != "" {
 		args = append(args, "password", password)

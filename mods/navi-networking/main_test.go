@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -361,5 +363,150 @@ func TestHistoryClearFlow(t *testing.T) {
 	}
 	if got := loadSpeedHistory(); len(got) != 0 {
 		t.Fatal("expected history file gone after clear")
+	}
+}
+
+func TestIsBrokenProfileError(t *testing.T) {
+	cases := []struct {
+		name string
+		err  error
+		want bool
+	}{
+		{"full nmcli line", errors.New("Error: Connection activation failed: 802-11-wireless-security.key-mgmt: property is missing"), true},
+		{"bare property text", errors.New("802-11-wireless-security.key-mgmt: property is missing"), true},
+		{"nil", nil, false},
+		{"empty", errors.New(""), false},
+		{"wrong password", errors.New("Error: Connection activation failed: Secrets were required, but not provided"), false},
+		{"timeout", errors.New("Error: Connection activation failed: Connection timeout"), false},
+		{"no such network", errors.New("Error: No network with SSID 'HerWifi' found"), false},
+		{"other property missing", errors.New("Error: Connection activation failed: 802-11-wireless-security.psk: property is missing"), false},
+		{"key-mgmt without the section", errors.New("key-mgmt: property is missing"), false},
+	}
+	for _, tc := range cases {
+		if got := isBrokenProfileError(tc.err); got != tc.want {
+			t.Fatalf("%s: got %v, want %v (err %v)", tc.name, got, tc.want, tc.err)
+		}
+	}
+}
+
+// fakeNmcli installs a stub nmcli on PATH that logs every invocation to
+// $NMCLI_FAKE_LOG and behaves per script. It returns the call-log path.
+func fakeNmcli(t *testing.T, script string) string {
+	t.Helper()
+	dir := t.TempDir()
+	p := filepath.Join(dir, "nmcli")
+	if err := os.WriteFile(p, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	log := filepath.Join(dir, "calls.log")
+	t.Setenv("NMCLI_FAKE_LOG", log)
+	t.Setenv("NMCLI_FAKE_COUNT", filepath.Join(dir, "count"))
+	return log
+}
+
+func readCalls(t *testing.T, log string) []string {
+	t.Helper()
+	raw, err := os.ReadFile(log)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		t.Fatal(err)
+	}
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" {
+		return nil
+	}
+	return strings.Split(trimmed, "\n")
+}
+
+func TestConnectNetworkRepairsBrokenProfile(t *testing.T) {
+	// First connect fails with the broken-profile error; everything else
+	// succeeds. Real nmcli stderr shape for the failure.
+	log := fakeNmcli(t, `#!/bin/sh
+count_file="$NMCLI_FAKE_COUNT"
+n=$(cat "$count_file" 2>/dev/null || echo 0)
+n=$((n + 1))
+printf '%s' "$n" > "$count_file"
+printf '%s\n' "$*" >> "$NMCLI_FAKE_LOG"
+case "$*" in
+  "device wifi connect "*)
+    if [ "$n" -eq 1 ]; then
+      printf '%s\n' "Error: Connection activation failed: 802-11-wireless-security.key-mgmt: property is missing" >&2
+      exit 1
+    fi
+    exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+`)
+	if err := connectNetwork(context.Background(), Network{SSID: "HerWifi"}, "test-password"); err != nil {
+		t.Fatalf("expected repair + retry to succeed, got %v", err)
+	}
+	calls := readCalls(t, log)
+	want := []string{
+		"device wifi connect HerWifi password test-password",
+		"connection delete HerWifi",
+		"device wifi connect HerWifi password test-password",
+	}
+	if len(calls) != len(want) {
+		t.Fatalf("got %d nmcli calls %v, want %d: %v", len(calls), calls, len(want), want)
+	}
+	for i, w := range want {
+		if calls[i] != w {
+			t.Fatalf("call %d: got %q, want %q", i, calls[i], w)
+		}
+	}
+}
+
+func TestConnectNetworkWrongPasswordDeletesNothing(t *testing.T) {
+	log := fakeNmcli(t, `#!/bin/sh
+printf '%s\n' "$*" >> "$NMCLI_FAKE_LOG"
+case "$*" in
+  "device wifi connect "*)
+    printf '%s\n' "Error: Connection activation failed: Secrets were required, but not provided" >&2
+    exit 1
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+`)
+	err := connectNetwork(context.Background(), Network{SSID: "HerWifi"}, "wrong-password")
+	if err == nil || !strings.Contains(err.Error(), "Secrets were required") {
+		t.Fatalf("expected the secrets error, got %v", err)
+	}
+	calls := readCalls(t, log)
+	if len(calls) != 1 || calls[0] != "device wifi connect HerWifi password wrong-password" {
+		t.Fatalf("expected exactly one connect and no delete, got %v", calls)
+	}
+}
+
+func TestConnectNetworkRetryFailureSurfacesRetryError(t *testing.T) {
+	// Every connect fails with the broken-profile error: the repair must
+	// retry exactly once (3 calls total), not loop, and surface the
+	// retry's error.
+	log := fakeNmcli(t, `#!/bin/sh
+printf '%s\n' "$*" >> "$NMCLI_FAKE_LOG"
+case "$*" in
+  "device wifi connect "*)
+    printf '%s\n' "Error: Connection activation failed: 802-11-wireless-security.key-mgmt: property is missing" >&2
+    exit 1
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+`)
+	err := connectNetwork(context.Background(), Network{SSID: "HerWifi"}, "test-password")
+	if err == nil || !isBrokenProfileError(err) {
+		t.Fatalf("expected the retry's key-mgmt error, got %v", err)
+	}
+	calls := readCalls(t, log)
+	if len(calls) != 3 {
+		t.Fatalf("expected exactly 3 calls (connect, delete, connect), got %v", calls)
 	}
 }
