@@ -104,6 +104,7 @@ navi interface.
 - Terse-field parser that respects nmcli backslash escapes so SSIDs containing
   `:` do not split incorrectly.
 - Connect to secured networks with a masked password prompt.
+- Broken saved-profile auto-repair: if a connect fails with `802-11-wireless-security.key-mgmt: property is missing`, the broken profile is deleted and the connect is retried once with the same typed password. Any other connect failure (wrong password, timeout) never deletes the profile.
 - Connect to open networks only after an explicit confirmation screen.
 - Disconnect the active device.
 - Forget a saved NetworkManager profile (UUID preferred, profile name fallback).

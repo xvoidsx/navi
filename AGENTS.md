@@ -320,7 +320,11 @@ on installed machines until every affected binary is rebuilt
 (`go build -o <name> .` in the mod dir; mods `replace => ../theme`, so a
 theme change means rebuilding every mod) and recommitted. Verify the new
 behaviour made it into the binary before pushing (`strings` on it, or the
-mod's own smoke check) — HEAD-current is not binary-current.
+mod's own smoke check) — HEAD-current is not binary-current. A repair that
+deletes user state must match one exact error, never a failure class:
+navi-networking's broken-profile auto-repair fires only on the exact
+`802-11-wireless-security.key-mgmt: property is missing` string, never on
+wrong-password or timeout errors.
 
 ## Release process, end to end
 
