@@ -561,7 +561,7 @@ calendar cluster, 12px bookends, Day-Time-Date middle cluster) is
 shared, no per-module padding conflicts (sim section 10 checks all of
 them). Caveat: in vertical the bar's background animation becomes the
 fragment's generic scan-crawl-v, so a theme loses its signature motion
-(wired's glitch, matrix's rain, nightshade's aurora) — that part of
+(matrix's rain, nightshade's aurora) — that part of
 per-theme tuning is still open. The side hairline DOES breathe in the
 theme's own accent now (2026-11-29): each theme defines
 `@define-color navi-accent` + `navi-accent-faint`, and the fragment's
@@ -637,7 +637,8 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   signature motion in vertical lives in its own fragment, `wired/waybar/
   positions/vertical-<theme>.css`, appended AFTER the generic fragment by
   both composers so its `window#waybar` animation wins. Every theme has
-  one now (30 Nov): wired glitches the hairline white->pink->cyan;
+  one now (30 Nov): wired keeps its static trio wire on the
+  content-facing edge (side-specific fragments, below);
   matrix rains two falls (bright head + faint dense second) with a green
   glow; nightshade's aurora drifts vertically with a berry glow; neon-tube
   IS the glowing tube (rounded 16px frame, pink->cyan->green glow cycle);
@@ -659,6 +660,15 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `vertical (theme )?fragment`) so a stale theme motion never lingers.
   `deploy_waybar_positions` already globs `*.css`, so new per-theme
   fragments deploy with no installer change.
+- **Side-specific per-theme fragments (2026-12-10).** A fragment that
+  must know which rail it is on ships as `vertical-<theme>-<side>.css`
+  (side = left|right); both composers resolve it before the
+  side-agnostic `vertical-<theme>.css` (user shadows system at each
+  step), so composition stays byte-identical. First user: wired — its
+  2px trio-gradient wire belongs on the content-facing edge only (the
+  bottom edge on top, rotated), with no glitch and no wash inside the
+  bar; the generic breathing hairline is removed there because the
+  wire IS the inner edge.
 - **presence is the default waybar theme (2026-11-28).** The default
   `navi-theme` pick; the other fifteen are a `Mod1+t` away.
 - **vaporwave theme (2026-12-10).** Theme #16, built for both

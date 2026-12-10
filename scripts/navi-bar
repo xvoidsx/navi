@@ -73,14 +73,21 @@ position_fragment() { # <pos> — prints the fragment path, or nothing
 }
 
 # The per-theme vertical fragment for a theme: the theme's own vertical
-# motion (wired's glitch, matrix's rain, nightshade's aurora), appended
-# after the generic fragment so it wins. Prints the fragment path, or
+# motion (matrix's rain, nightshade's aurora), appended after the generic
+# fragment so it wins. A theme whose fragment must know which rail it is
+# on (wired's trio wire belongs on the content-facing edge only) ships
+# side-specific fragments, vertical-<theme>-<side>.css, which win over
+# the side-agnostic vertical-<theme>.css. Prints the fragment path, or
 # nothing when the theme has no vertical motion of its own. A user
 # fragment shadows the distro one, like themes.
-theme_vertical_fragment() { # <name> — prints the fragment path, or nothing
-    local f="vertical-$1.css"
-    [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
-    [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+theme_vertical_fragment() { # <name> <pos> — prints the fragment path, or nothing
+    local f
+    for f in "vertical-$1-$2.css" "vertical-$1.css"; do
+        [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
+    done
+    for f in "vertical-$1-$2.css" "vertical-$1.css"; do
+        [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+    done
     return 0
 }
 
@@ -161,7 +168,7 @@ compose_style() { # <pos> <out>
     frag=$(position_fragment "$pos")
     tfrag=""
     if [ "$theme" != custom ] && [ -n "$frag" ]; then
-        tfrag=$(theme_vertical_fragment "$theme")
+        tfrag=$(theme_vertical_fragment "$theme" "$pos")
     fi
     if [ "$theme" != custom ]; then
         base=$(theme_file "$theme") || base=""

@@ -83,17 +83,17 @@ meta_get() { # <dir> <key>
     sed -n "s/^[[:space:]]*$2=//p" "$1/meta" | head -1
 }
 
-# The vertical fragment for the saved bar position (waybar only): prints
-# the fragment path, or nothing when the bar is horizontal / unset.
-# The live config is the source of truth for where the bar actually is
-# (waybar reads it); the state file is only a fallback for when the
-# config can't be read at all. The state file can drift out of sync
-# with the live bar, and a theme switch must not drop the fragment just
-# because of it — that is what made the rail go thick after a theme swap
-# (2026-11-29). A config that says top/bottom is a real answer (no
-# fragment), not a missing one, so only an unreadable config falls back
-# to the state file. Same source navi-bar's current_position reads.
-position_fragment() {
+# The saved bar position (waybar only): prints left/right, or nothing
+# when the bar is horizontal / unset. The live config is the source of
+# truth for where the bar actually is (waybar reads it); the state file
+# is only a fallback for when the config can't be read at all. The state
+# file can drift out of sync with the live bar, and a theme switch must
+# not drop the fragment just because of it — that is what made the rail
+# go thick after a theme swap (2026-11-29). A config that says
+# top/bottom is a real answer (no fragment), not a missing one, so only
+# an unreadable config falls back to the state file. Same source
+# navi-bar's current_position reads.
+bar_position() {
     [ "$BAR" = waybar ] || return 0
     local pos
     pos=$(sed -n 's/^[[:space:]]*"position":[[:space:]]*"\([^"]*\)".*/\1/p' "$BAR_DIR/config.jsonc" 2>/dev/null | head -1)
@@ -103,22 +103,41 @@ position_fragment() {
         *) pos=$(cat "$BAR_POS_STATE" 2>/dev/null | head -1) ;;
     esac
     [ "$pos" = left ] || [ "$pos" = right ] || return 0
-    local f="vertical-$pos.css"
+    printf '%s\n' "$pos"
+}
+
+# The vertical fragment for the saved bar position (waybar only): prints
+# the fragment path, or nothing when the bar is horizontal / unset.
+position_fragment() {
+    local pos f
+    pos=$(bar_position)
+    [ -n "$pos" ] || return 0
+    f="vertical-$pos.css"
     [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
     [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
     return 0
 }
 
 # The per-theme vertical fragment for a theme (waybar only): the theme's
-# own vertical motion (wired's glitch, matrix's rain, nightshade's
-# aurora), appended after the generic fragment so it wins. Prints the
-# fragment path, or nothing when the theme has no vertical motion of
-# its own. A user fragment shadows the distro one, like themes.
+# own vertical motion (matrix's rain, nightshade's aurora), appended
+# after the generic fragment so it wins. A theme whose fragment must
+# know which rail it is on (wired's trio wire belongs on the
+# content-facing edge only) ships side-specific fragments,
+# vertical-<theme>-<side>.css, which win over the side-agnostic
+# vertical-<theme>.css. Prints the fragment path, or nothing when the
+# theme has no vertical motion of its own. A user fragment shadows the
+# distro one, like themes. Resolution matches navi-bar's exactly, so
+# the two composers stay byte-identical.
 theme_vertical_fragment() { # <name> — prints the fragment path, or nothing
     [ "$BAR" = waybar ] || return 0
-    local f="vertical-$1.css"
-    [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
-    [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+    local pos f
+    pos=$(bar_position)
+    for f in "vertical-$1-$pos.css" "vertical-$1.css"; do
+        [ -f "$USER_POS/$f" ] && { printf '%s\n' "$USER_POS/$f"; return; }
+    done
+    for f in "vertical-$1-$pos.css" "vertical-$1.css"; do
+        [ -f "$SYS_POS/$f" ] && { printf '%s\n' "$SYS_POS/$f"; return; }
+    done
     return 0
 }
 

@@ -1,0 +1,55 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — WIRED (right rail)
+ * ----------------------------------------------------------------------------
+ * Wired in vertical looks like wired on top, rotated: bare trio type over
+ * the sheer dark bar (@wr-base, 0.86), and the theme's only chrome — the
+ * static trio-gradient wire (pink -> cyan -> green, 2px) — on the edge
+ * facing the desktop content. On top that edge is the bottom, facing
+ * down; on a right rail it is the left edge. One wire, on that edge
+ * only: no second wire on the outer edge, no wash inside the bar, and
+ * no glitch — the top bar has none on its edge, so the rail doesn't
+ * either (Raven, 2026-12-10, correcting the both-edges glitch version).
+ *
+ * The generic vertical fragment replaces background-image with its
+ * scanlines, which would wipe the wire, so this fragment restates the
+ * background as scanlines over the wire and keeps the sideways crawl
+ * per-layer (only the scanline layer moves; the wire holds still). The
+ * generic's 1px breathing hairline is removed: the 2px trio wire IS
+ * the inner edge, exactly as it is the bottom edge on top.
+ *
+ * Side-specific fragment: navi-bar/navi-theme resolve
+ * vertical-<theme>-<side>.css before vertical-<theme>.css, because a
+ * side-agnostic fragment cannot know which edge faces the content.
+ * Appended AFTER the generic vertical fragment, so it wins.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (wired, right) — begin === */
+
+window#waybar {
+    border-left: none;
+    background-image:
+        repeating-linear-gradient(to right,
+            rgba(0, 0, 0, 0) 0,
+            rgba(0, 0, 0, 0) 3px,
+            rgba(0, 0, 0, 0.35) 3px,
+            rgba(0, 0, 0, 0.35) 4px),
+        linear-gradient(to bottom,
+            rgba(255, 16, 240, 0.9),
+            rgba(0, 255, 255, 0.9) 50%,
+            rgba(57, 255, 20, 0.9));
+    background-size: auto, 2px 100%;
+    background-position: 0 0, 0 0;
+    background-repeat: repeat, no-repeat;
+    animation: wired-scan-v 4s steps(4, end) infinite;
+}
+
+/* The generic sideways scanline crawl, per-layer: only the scanline
+ * layer moves (one 4px stripe period per loop); the trio wire holds
+ * still. One selector per keyframe — GTK CSS rejects comma-separated
+ * keyframes. */
+@keyframes wired-scan-v {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 4px 0, 0 0; }
+}
+
+/* === navi-bar: vertical theme fragment (wired, right) — end === */
