@@ -34,7 +34,7 @@
 @define-color ns-dim #a79dc2;
 @define-color ns-faint #6f6589;
 @define-color ns-bg #07040f;
-@define-color ns-panel rgba(14, 9, 26, 0.92);
+@define-color ns-panel rgba(14, 9, 26, 0.62);
 @define-color ns-berry #e01b8f;
 /* Vertical rail accent: the theme's own accent, for the breathing
  * side hairline the vertical fragment paints. Standard name so the
@@ -63,8 +63,8 @@
  * -------------------------------------------------------------------------- */
 window#waybar {
     color: @ns-ink;
-    /* a breath of translucency — the wallpaper shows through, just a tad */
-    background-color: rgba(7, 4, 15, 0.92);
+    /* translucent (0.75) — gifpapers/naviwalls show through the aurora */
+    background-color: rgba(7, 4, 15, 0.75);
     background-image:
         radial-gradient(ellipse 620px 140px at 12% 130%, rgba(224, 27, 143, 0.22), transparent 70%),
         radial-gradient(ellipse 720px 160px at 88% 140%, rgba(139, 92, 246, 0.28), transparent 70%),

@@ -35,7 +35,7 @@
 @define-color pr-ink #d7d7da;
 @define-color pr-dim #96969e;
 @define-color pr-faint #5f5f66;
-@define-color pr-bg rgba(11, 11, 13, 0.80);
+@define-color pr-bg rgba(11, 11, 13, 0.72);
 @define-color pr-hairline rgba(255, 255, 255, 0.06);
 @define-color pr-panel rgba(11, 11, 13, 0.50);
 @define-color pr-pink #ff10f0;
@@ -57,7 +57,7 @@
  * at 0.30), plus a slow downward crawl so the texture reads through
  * motion as well as contrast. If the scanline layer ever looks wrong on
  * hardware, deleting the background-image and animation lines leaves the
- * whole design intact. The bar is slightly transparent (0.80) with sheerer
+ * whole design intact. The bar is slightly transparent (0.72) with sheerer
  * modules (0.50), so the wallpaper shows through both layers.
  * -------------------------------------------------------------------------- */
 window#waybar {

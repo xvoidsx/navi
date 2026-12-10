@@ -54,7 +54,7 @@
  * -------------------------------------------------------------------------- */
 window#waybar {
     color: @nw;
-    background-color: rgba(4, 1, 6, 0.90);
+    background-color: rgba(4, 1, 6, 0.75);
     background-image:
         /* the tube's own colour bleeding outward */
         linear-gradient(to bottom,

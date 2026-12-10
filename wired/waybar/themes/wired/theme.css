@@ -45,7 +45,7 @@
 @define-color wr-ink #ece7f7;
 @define-color wr-dim #a89ec4;
 @define-color wr-faint #6f6589;
-@define-color wr-base rgba(7, 4, 15, 0.82);
+@define-color wr-base rgba(7, 4, 15, 0.75);
 @define-color wr-pink #ff10f0;
 /* Vertical rail accent: the theme's own accent, for the breathing
  * side hairline the vertical fragment paints. Standard name so the
