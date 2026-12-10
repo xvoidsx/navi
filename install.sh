@@ -1420,7 +1420,7 @@ deploy_configs() {
   # regenerated from them (the live file is generated, never the source).
   deploy_config "waybar/config.jsonc"         "$SHARE_DIR/waybar/config.jsonc"
   deploy_config "waybar/config-vertical.jsonc" "$SHARE_DIR/waybar/config-vertical.jsonc"
-  # waybar theme store (eiri): fifteen themes, one dir each so a theme can grow
+  # waybar theme store (eiri): sixteen themes, one dir each so a theme can grow
   # its own config.json later. system copy lands under /usr/share/navi (what
   # navi-theme reads as SYS_THEMES); user copy goes to ~/.local/share/navi
   # (USER_THEMES, wins). style.css IS the presence theme, byte-identical —

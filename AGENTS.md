@@ -552,9 +552,10 @@ is value-first inline ("74% 🔊", "46°F 🌤") and the rail is value-first
 stacked; the built-ins (network, battery, backlight) are value-first in
 both configs' format strings. navi-bar's generator no longer swaps
 any rotate (left and right share one template; only margins differ).
-**Every theme turns sideways:** all 15 themes (afterglow, crt-scope,
+**Every theme turns sideways:** all 16 themes (afterglow, crt-scope,
 ghost, glass, hollow, jack-panel, matrix, monolith, neon-tube,
-nightshade, patchbay, presence, refined-obsidian, voids, wired) compose
+nightshade, patchbay, presence, refined-obsidian, vaporwave, voids,
+wired) compose
 with the vertical fragment — the slim rail (38px wide, 9px status, 10px
 calendar cluster, 12px bookends, Day-Time-Date middle cluster) is
 shared, no per-module padding conflicts (sim section 10 checks all of
@@ -659,7 +660,13 @@ accent, presence's proven hairline-breath pattern (6s steps(2)).
   `deploy_waybar_positions` already globs `*.css`, so new per-theme
   fragments deploy with no installer change.
 - **presence is the default waybar theme (2026-11-28).** The default
-  `navi-theme` pick; the other fourteen are a `Mod1+t` away.
+  `navi-theme` pick; the other fifteen are a `Mod1+t` away.
+- **vaporwave theme (2026-12-10).** Theme #16, built for both
+  orientations from birth: indigo-to-pink sunset gradient (horizontal:
+  toward the clock; vertical fragment rotates it top-to-bottom so the
+  rail IS the sunset), chrome pills, bold-italic pink clock, one slow
+  30s background-position drift and no tear/glitch anywhere — it
+  simmers. Katakana in the meta name only.
 - **Default wallpaper: neon-lain (2026-11-28).** Luna's neon Lain art is
   the default wallpaper and gifpaper; her voidspace portrait joins the
   picker as a second option. Both are the outpaint versions.

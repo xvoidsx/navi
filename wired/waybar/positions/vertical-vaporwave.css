@@ -1,0 +1,57 @@
+/* ============================================================================
+ * navi-bar vertical theme fragment — vaporwave
+ * ----------------------------------------------------------------------------
+ * Vaporwave, stood upright — and this is the orientation it was born
+ * for. The horizontal bar is a sunset horizon; the rail IS the sunset:
+ * indigo overhead melting down through violet to pink at the foot of
+ * the screen, workspaces stacked like a neon sign over a side street,
+ * the clock glowing pink in the last light. The drift turns with the
+ * gradient — the dusk slides slowly down the rail and back over 30s.
+ *
+ * Keeps the generic hairline (rail-breathe): this fragment touches only
+ * background and shadow, so it never fights the border. Drops the
+ * generic scanlines — the gradient is the texture here; the faint grid
+ * lines rotate with it, running across the rail like the floor grid
+ * seen from the side. No font-size/padding/margin — the slim layout is
+ * the generic fragment's job.
+ * ========================================================================== */
+
+/* === navi-bar: vertical theme fragment (vaporwave) — begin === */
+
+window#waybar {
+    background-color: #1a0533;
+    background-image:
+        repeating-linear-gradient(to bottom,
+            rgba(0, 0, 0, 0) 0,
+            rgba(0, 0, 0, 0) 5px,
+            rgba(1, 205, 254, 0.05) 5px,
+            rgba(1, 205, 254, 0.05) 6px),
+        linear-gradient(to bottom,
+            #1a0533 0%,
+            #2d1b4e 38%,
+            #4a1458 68%,
+            #6d1b5e 100%);
+    background-size: auto, 100% 200%;
+    background-position: 0 0, 0 0%;
+    box-shadow: 0 0 18px rgba(185, 103, 255, 0.25);
+    animation: sunset-drift-v 30s ease-in-out infinite alternate,
+        rail-breathe 6s steps(2, end) infinite alternate;
+}
+
+/* The simmer, vertical: the dusk slides down the rail and back, same
+ * 30s ease as the horizontal sunset-drift. One selector per keyframe —
+ * GTK CSS rejects comma-separated keyframes. */
+@keyframes sunset-drift-v {
+    from { background-position: 0 0, 0 0%; }
+    to   { background-position: 0 0, 0 100%; }
+}
+
+/* The focused workspace glows hotter on the rail — a pink neon sign
+ * against the dusk. Shadow and type only; the eye stripe on the inner
+ * edge stays the generic fragment's @navi-accent. */
+#workspaces button.focused,
+#workspaces button.active {
+    box-shadow: 0 0 16px rgba(255, 113, 206, 0.75);
+}
+
+/* === navi-bar: vertical theme fragment (vaporwave) — end === */

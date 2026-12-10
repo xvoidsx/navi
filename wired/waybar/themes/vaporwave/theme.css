@@ -1,0 +1,352 @@
+/* ============================================================================
+ * VAPORWAVE ヴェイパー
+ * ----------------------------------------------------------------------------
+ * The bar as a sunset. Deep indigo melting rightward into purple and
+ * pink — the horizon at the end of the grid — with chrome-outlined pills
+ * floating on it. Hot pink and cyan share top billing, purple is the
+ * ground they stand on, mint means alive, pale yellow means warning.
+ * This is the one navi theme that doesn't tear, glitch, or crawl. It
+ * simmers: one slow drift of the sunset itself, soft glow instead of
+ * hard neon, and a clock in bold italic like a chrome logo on a
+ * cassette spine.
+ *
+ * Built for both orientations from birth (2026-12-10). Horizontal, the
+ * gradient runs indigo -> pink toward the clock, so time sits in the
+ * last light. Vertical (positions/vertical-vaporwave.css), the same
+ * gradient rotates top-to-bottom and the rail becomes the sunset —
+ * indigo overhead, pink at the foot, workspaces stacked like a neon
+ * sign over a side street.
+ *
+ * Motion budget: the sunset drift and nothing else at rest. The gradient
+ * is sized 200% wide and its position eases back and forth over 30s —
+ * background-position is a property this hardware proves it animates
+ * (presence's scan-crawl), and 30s is slow enough that the repaint cost
+ * is a rounding error. Urgent states pulse in steps, per house rules.
+ * No animation touches border-color on a hoverable module, and hover
+ * pauses what little motion there is — the jack-panel lesson, honoured.
+ *
+ * FONT NOTE: "Noto Sans Symbols2" is listed deliberately, same as
+ * presence and afterglow. The navi mods emit emoji codepoints (weather
+ * conditions, volume); Symbols2 carries clean monochrome glyphs that
+ * read at 10px. Noto Color Emoji is NOT named — its 109px bitmap strike
+ * downscales to mush at bar size.
+ * ========================================================================== */
+
+@define-color vp-pink #ff71ce;
+/* Vertical rail accent: the theme's own accent, for the breathing
+ * side hairline the vertical fragment paints. Standard name so the
+ * shared fragment can use any theme's accent. */
+@define-color navi-accent #ff71ce;
+@define-color navi-accent-faint rgba(255, 113, 206, 0.35);
+
+@define-color vp-cyan #01cdfe;
+@define-color vp-purple #b967ff;
+@define-color vp-mint #05ffa1;
+@define-color vp-yellow #fffb96;
+@define-color vp-red #ff3131;
+@define-color vp-ink #ffe6f7;
+@define-color vp-dim rgba(255, 230, 247, 0.72);
+@define-color vp-faint rgba(185, 103, 255, 0.55);
+@define-color vp-indigo #1a0533;
+@define-color vp-panel rgba(45, 27, 78, 0.55);
+@define-color vp-chrome rgba(1, 205, 254, 0.35);
+@define-color vp-chrome-bright rgba(1, 205, 254, 0.75);
+
+* {
+    font-family: "OpenMono Nerd", "Cascadia Mono NF", "Noto Sans", "Noto Sans Symbols2", sans-serif;
+    font-size: 10px;
+    font-weight: normal;
+}
+
+/* ----------------------------------------------------------------------------
+ * The bar: the sunset. Indigo at the launcher end, melting through
+ * violet to a pink-tinted dusk at the clock end, over a whisper of
+ * horizontal grid lines — the vaporwave floor, seen edge-on. The
+ * gradient layer is sized 200% wide so the drift has somewhere to go;
+ * if background-position ever stops animating on some build, the static
+ * sunset still reads exactly as designed.
+ * -------------------------------------------------------------------------- */
+window#waybar {
+    color: @vp-ink;
+    background-color: @vp-indigo;
+    background-image:
+        repeating-linear-gradient(to bottom,
+            rgba(0, 0, 0, 0) 0,
+            rgba(0, 0, 0, 0) 5px,
+            rgba(1, 205, 254, 0.05) 5px,
+            rgba(1, 205, 254, 0.05) 6px),
+        linear-gradient(to right,
+            #1a0533 0%,
+            #2d1b4e 38%,
+            #4a1458 68%,
+            #6d1b5e 100%);
+    background-size: auto, 200% 100%;
+    background-position: 0 0, 0% 0;
+    border-bottom: 1px solid rgba(255, 113, 206, 0.40);
+    box-shadow: 0 0 18px rgba(185, 103, 255, 0.25);
+    animation: sunset-drift 30s ease-in-out infinite alternate;
+}
+
+/* The simmer: the sunset slides slowly along the bar and back. One
+ * selector per keyframe — GTK CSS rejects comma-separated keyframes. */
+@keyframes sunset-drift {
+    from { background-position: 0 0, 0% 0; }
+    to   { background-position: 0 0, 100% 0; }
+}
+
+window#waybar > box { background: transparent; }
+
+/* ----------------------------------------------------------------------------
+ * Chrome pills. Cyan hairline outline, violet glass fill, soft pink
+ * glow on the type. Rounded all the way — these are lozenges floating
+ * on the sunset, not cells in a rack.
+ * -------------------------------------------------------------------------- */
+#workspaces,
+#window,
+#clock,
+#custom-weather,
+#custom-update,
+#custom-volume,
+#network,
+#bluetooth,
+#custom-bluetooth,
+#battery,
+#backlight,
+#idle_inhibitor,
+#custom-tailscale,
+#custom-agent,
+#custom-bell,
+#custom-nowplaying,
+#custom-wired-launcher,
+#custom-power,
+#memory,
+#cpu,
+#disk,
+#tray {
+    min-height: 20px;
+    margin: 4px 3px;
+    padding: 2px 10px;
+    color: @vp-dim;
+    background-color: @vp-panel;
+    border: 1px solid @vp-chrome;
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 230, 247, 0.10);
+    text-shadow: 0 0 6px rgba(255, 113, 206, 0.35);
+    transition: color 200ms ease-out, border-color 200ms ease-out;
+}
+
+/* The clock sits in the last light: hot pink, bold italic, chrome-logo
+ * energy. Time is the hero of every sunset. */
+#clock {
+    color: @vp-pink;
+    font-weight: bold;
+    font-style: italic;
+    border-color: rgba(255, 113, 206, 0.55);
+    text-shadow: 0 0 10px rgba(255, 113, 206, 0.65);
+}
+
+#custom-wired-launcher {
+    color: @vp-cyan;
+    font-size: 12px;
+    text-shadow: 0 0 8px rgba(1, 205, 254, 0.60);
+}
+
+#custom-power {
+    color: @vp-ink;
+    font-size: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Workspaces: dim violet numbers on the glass; the focused one IS the
+ * sunset — a pink-to-purple gradient fill with white bold type.
+ * -------------------------------------------------------------------------- */
+#workspaces button {
+    min-width: 22px;
+    margin: 0 2px;
+    padding: 1px 8px;
+    color: @vp-faint;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    text-shadow: none;
+}
+
+#workspaces button.empty {
+    color: rgba(185, 103, 255, 0.35);
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    color: #ffffff;
+    font-weight: bold;
+    background-image: linear-gradient(to bottom, #ff71ce, #b967ff);
+    box-shadow: 0 0 12px rgba(255, 113, 206, 0.55);
+    text-shadow: 0 0 6px rgba(26, 5, 51, 0.80);
+}
+
+#workspaces button:hover {
+    color: @vp-cyan;
+}
+
+#workspaces button.focused:hover,
+#workspaces button.active:hover {
+    color: #ffffff;
+    animation-play-state: paused;
+}
+
+#window {
+    color: @vp-dim;
+    font-style: italic;
+}
+
+window#waybar.empty #window {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    opacity: 0;
+}
+
+#custom-weather {
+    color: @vp-cyan;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-size: 8px;
+}
+
+/* ----------------------------------------------------------------------------
+ * States, in sunset tones. Quiet goes faint violet. Alive goes mint or
+ * cyan. Attention is pink. Warning is pale yellow; danger alone is red.
+ * -------------------------------------------------------------------------- */
+@keyframes vp-alert {
+    from { color: @vp-pink; }
+    to   { color: #ffffff; }
+}
+
+@keyframes vp-danger {
+    from { color: @vp-red; }
+    to   { color: #ffffff; }
+}
+
+/* Quiet: off, asleep, up to date, idle, muted, no notifications. */
+#bluetooth.off,
+#custom-bluetooth.off,
+#custom-tailscale.off,
+#custom-update.up-to-date,
+#custom-bell.no-notifs,
+#custom-agent.agent-asleep,
+#custom-nowplaying.idle,
+#custom-volume.muted {
+    color: @vp-faint;
+    border-color: rgba(185, 103, 255, 0.18);
+    animation: none;
+}
+
+/* Alive: connected, ready, playing, working — mint for go, cyan for
+ * signal. */
+#custom-tailscale.connected,
+#custom-agent.agent-ready,
+#custom-agent.agent-working,
+#custom-nowplaying.playing,
+#idle_inhibitor.activated {
+    color: @vp-mint;
+    border-color: rgba(5, 255, 161, 0.40);
+    animation: none;
+}
+
+#bluetooth.connected,
+#custom-bluetooth.connected {
+    color: @vp-cyan;
+    border-color: @vp-chrome;
+    animation: none;
+}
+
+#custom-nowplaying.paused {
+    color: @vp-dim;
+    animation: none;
+}
+
+/* Attention: updates waiting, notifications waiting, connecting. */
+#custom-update.updates-available,
+#custom-bell.has-notifs,
+#bluetooth.connecting,
+#custom-bluetooth.connecting {
+    color: @vp-pink;
+    border-color: rgba(255, 113, 206, 0.55);
+    animation: none;
+}
+
+/* Urgent: an agent needs the user right now. */
+#custom-agent.agent-listening,
+#custom-agent.agent-blocked {
+    color: @vp-pink;
+    border-color: rgba(255, 113, 206, 0.55);
+    animation: vp-alert 1.2s steps(4, end) infinite alternate;
+}
+
+/* Warning is pale yellow — the last colour before the sun is gone. */
+#battery.warning {
+    color: @vp-yellow;
+    border-color: rgba(255, 251, 150, 0.45);
+    animation: none;
+}
+
+/* Danger alone is red. */
+#network.disconnected,
+#battery.critical {
+    color: @vp-red;
+    border-color: rgba(255, 49, 49, 0.50);
+    animation: vp-danger 1.2s steps(4, end) infinite alternate;
+}
+
+#tray { padding-left: 6px; padding-right: 6px; }
+#tray > .passive { opacity: 0.50; }
+
+#tray > .needs-attention {
+    background-color: rgba(255, 113, 206, 0.20);
+    border-radius: 8px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Hover: the chrome brightens, the type goes white. Nothing tears.
+ * -------------------------------------------------------------------------- */
+#workspaces:hover,
+#clock:hover,
+#custom-weather:hover,
+#custom-volume:hover,
+#network:hover,
+#battery:hover,
+#backlight:hover,
+#idle_inhibitor:hover,
+#power-profiles-daemon:hover,
+#tray:hover,
+#custom-wired-launcher:hover,
+#custom-power:hover,
+#custom-update:hover,
+#custom-bell:hover,
+#custom-nowplaying:hover,
+#custom-agent:hover,
+#custom-tailscale:hover,
+#bluetooth:hover,
+#custom-bluetooth:hover {
+    color: #ffffff;
+    border-color: @vp-chrome-bright;
+    animation-play-state: paused;
+}
+
+#custom-power:hover {
+    color: @vp-red;
+    border-color: rgba(255, 49, 49, 0.50);
+}
+
+tooltip {
+    color: @vp-ink;
+    background-color: rgba(26, 5, 51, 0.97);
+    border: 1px solid rgba(255, 113, 206, 0.45);
+    border-radius: 8px;
+    box-shadow: 0 0 14px rgba(185, 103, 255, 0.35);
+}
+
+tooltip label { color: @vp-ink; }
