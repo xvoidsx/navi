@@ -73,8 +73,8 @@
  * -------------------------------------------------------------------------- */
 window#waybar {
     color: @nw;
-    /* translucent — base 0.72 under a sheer dark gradient, wallpaper shows through */
-    background-color: rgba(10, 5, 11, 0.72);
+    /* translucent — base 0.80 under a sheer dark gradient, wallpaper shows through */
+    background-color: rgba(10, 5, 11, 0.80);
     background-image:
         linear-gradient(to right,
             rgba(255, 16, 240, 0.10) 0%,

@@ -35,13 +35,13 @@
 
 @define-color ng #39ff14;
 @define-color nc #00ffff;
-@define-color np-dim rgba(255, 16, 240, 0.55);
-@define-color ng-dim rgba(57, 255, 20, 0.55);
-@define-color nc-dim rgba(0, 255, 255, 0.55);
+@define-color np-dim rgba(255, 16, 240, 0.68);
+@define-color ng-dim rgba(57, 255, 20, 0.68);
+@define-color nc-dim rgba(0, 255, 255, 0.68);
 @define-color void #030305;
 @define-color bone rgba(240, 235, 245, 0.88);
-@define-color bone-dim rgba(240, 235, 245, 0.5);
-@define-color bone-faint rgba(240, 235, 245, 0.28);
+@define-color bone-dim rgba(240, 235, 245, 0.62);
+@define-color bone-faint rgba(240, 235, 245, 0.38);
 @define-color nr #ff3131;
 
 * {
@@ -53,19 +53,24 @@
 /* Deep space with an aurora of all three hues, drifting almost imperceptibly. */
 window#waybar {
     color: @bone;
-    /* translucent (0.75) — gifpapers/naviwalls show through the void */
-    background-color: rgba(3, 3, 5, 0.75);
+    /* translucent (0.86) — gifpapers/naviwalls show through the void,
+     * deepening toward the floor so a bright wallpaper can't wash the
+     * bar's foot out from under the type */
+    background-color: rgba(3, 3, 5, 0.86);
     background-image:
         radial-gradient(ellipse 60% 120% at 15% 0%,
-            rgba(255, 16, 240, 0.07) 0%,
+            rgba(255, 16, 240, 0.12) 0%,
             rgba(255, 16, 240, 0) 70%),
         radial-gradient(ellipse 60% 120% at 85% 0%,
-            rgba(0, 255, 255, 0.06) 0%,
+            rgba(0, 255, 255, 0.10) 0%,
             rgba(0, 255, 255, 0) 70%),
         radial-gradient(ellipse 80% 100% at 50% 100%,
-            rgba(57, 255, 20, 0.04) 0%,
-            rgba(57, 255, 20, 0) 70%);
-    background-size: 220% 100%, 220% 100%, 220% 100%;
+            rgba(57, 255, 20, 0.07) 0%,
+            rgba(57, 255, 20, 0) 70%),
+        linear-gradient(to bottom,
+            rgba(3, 3, 5, 0) 55%,
+            rgba(3, 3, 5, 0.30) 100%);
+    background-size: 220% 100%, 220% 100%, 220% 100%, 100% 100%;
     border: 1px solid rgba(255, 16, 240, 0.22);
     border-radius: 8px;
     box-shadow:
@@ -77,8 +82,8 @@ window#waybar {
 }
 
 @keyframes aurora {
-    from { background-position: 0% 0, 100% 0, 50% 0; }
-    to   { background-position: 100% 0, 0% 0, 50% 0; }
+    from { background-position: 0% 0, 100% 0, 50% 0, 0 0; }
+    to   { background-position: 100% 0, 0% 0, 50% 0, 0 0; }
 }
 
 window#waybar > box { background: transparent; }
@@ -118,7 +123,7 @@ window#waybar > box { background: transparent; }
     margin: 3px 3px;
     padding: 2px 9px;
     color: @bone-dim;
-    background-color: rgba(10, 10, 16, 0.55);
+    background-color: rgba(10, 10, 16, 0.62);
     border: 1px solid rgba(240, 235, 245, 0.10);
     border-radius: 6px;
     box-shadow: inset 0 1px 0 rgba(240, 235, 245, 0.05);
@@ -183,7 +188,7 @@ window#waybar > box { background: transparent; }
     margin: 0 1px;
     padding: 1px 7px;
     color: @bone-faint;
-    background-color: rgba(10, 10, 16, 0.4);
+    background-color: rgba(10, 10, 16, 0.50);
     border: 1px solid rgba(240, 235, 245, 0.08);
     border-radius: 5px;
     box-shadow: none;

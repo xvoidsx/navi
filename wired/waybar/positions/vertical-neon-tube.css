@@ -15,7 +15,7 @@
 /* === navi-bar: vertical theme fragment (neon-tube) — begin === */
 
 window#waybar {
-    background-color: rgba(4, 1, 6, 0.75);
+    background-color: rgba(4, 1, 6, 0.84);
     background-image: linear-gradient(to bottom, rgba(255, 16, 240, 0.16) 8px, rgba(255, 16, 240, 0.05) 24px, rgba(255, 16, 240, 0) 30px);
     border: 1px solid rgba(255, 16, 240, 0.42);
     border-radius: 16px;

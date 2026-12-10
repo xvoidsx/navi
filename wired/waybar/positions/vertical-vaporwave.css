@@ -29,10 +29,10 @@ window#waybar {
             rgba(1, 205, 254, 0.05) 5px,
             rgba(1, 205, 254, 0.05) 6px),
         linear-gradient(to bottom,
-            rgba(26, 5, 51, 0.52) 0%,
-            rgba(45, 27, 78, 0.50) 38%,
-            rgba(74, 20, 88, 0.48) 68%,
-            rgba(109, 27, 94, 0.45) 100%);
+            rgba(26, 5, 51, 0.88) 0%,
+            rgba(45, 27, 78, 0.87) 38%,
+            rgba(74, 20, 88, 0.86) 68%,
+            rgba(109, 27, 94, 0.85) 100%);
     background-size: auto, 100% 200%;
     background-position: 0 0, 0 0%;
     box-shadow: 0 0 18px rgba(185, 103, 255, 0.25);

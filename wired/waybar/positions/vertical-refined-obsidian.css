@@ -16,7 +16,7 @@
 /* === navi-bar: vertical theme fragment (refined-obsidian) — begin === */
 
 window#waybar {
-    background-color: rgba(10, 5, 11, 0.72);
+    background-color: rgba(10, 5, 11, 0.85);
     background-image: linear-gradient(to right, rgba(255, 16, 240, 0.10) 0%, rgba(255, 16, 240, 0) 18%, rgba(255, 16, 240, 0) 82%, rgba(255, 16, 240, 0.10) 100%);
     border: 1px solid rgba(57, 255, 20, 0.44);
     border-radius: 15px;

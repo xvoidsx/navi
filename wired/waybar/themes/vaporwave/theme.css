@@ -58,7 +58,7 @@
 @define-color vp-dim rgba(255, 230, 247, 0.72);
 @define-color vp-faint rgba(185, 103, 255, 0.55);
 @define-color vp-indigo #1a0533;
-@define-color vp-panel rgba(45, 27, 78, 0.32);
+@define-color vp-panel rgba(45, 27, 78, 0.50);
 @define-color vp-chrome rgba(1, 205, 254, 0.35);
 @define-color vp-chrome-bright rgba(1, 205, 254, 0.75);
 
@@ -88,10 +88,10 @@ window#waybar {
             rgba(1, 205, 254, 0.05) 5px,
             rgba(1, 205, 254, 0.05) 6px),
         linear-gradient(to right,
-            rgba(26, 5, 51, 0.52) 0%,
-            rgba(45, 27, 78, 0.50) 38%,
-            rgba(74, 20, 88, 0.48) 68%,
-            rgba(109, 27, 94, 0.45) 100%);
+            rgba(26, 5, 51, 0.88) 0%,
+            rgba(45, 27, 78, 0.87) 38%,
+            rgba(74, 20, 88, 0.86) 68%,
+            rgba(109, 27, 94, 0.85) 100%);
     background-size: auto, 200% 100%;
     background-position: 0 0, 0% 0;
     border-bottom: 1px solid rgba(255, 113, 206, 0.40);
