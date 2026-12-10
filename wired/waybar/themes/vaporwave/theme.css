@@ -17,6 +17,14 @@
  * indigo overhead, pink at the foot, workspaces stacked like a neon
  * sign over a side street.
  *
+ * Translucent by design (2026-12-10, Raven's bench note): the sunset
+ * gradient stops carry alpha 0.55-0.62 and the bar's background-color
+ * is transparent, so gifpapers/naviwalls show through the dusk. House
+ * reference points: glass sits at 0.42, presence at 0.80, most themes
+ * at 0.90-0.92 — vaporwave lands between glass and presence, clearly
+ * see-through while the sunset and pink/cyan type stay readable. The
+ * focused-workspace fill stays near-opaque (0.92) for contrast.
+ *
  * Motion budget: the sunset drift and nothing else at rest. The gradient
  * is sized 200% wide and its position eases back and forth over 30s —
  * background-position is a property this hardware proves it animates
@@ -48,7 +56,7 @@
 @define-color vp-dim rgba(255, 230, 247, 0.72);
 @define-color vp-faint rgba(185, 103, 255, 0.55);
 @define-color vp-indigo #1a0533;
-@define-color vp-panel rgba(45, 27, 78, 0.55);
+@define-color vp-panel rgba(45, 27, 78, 0.38);
 @define-color vp-chrome rgba(1, 205, 254, 0.35);
 @define-color vp-chrome-bright rgba(1, 205, 254, 0.75);
 
@@ -68,7 +76,9 @@
  * -------------------------------------------------------------------------- */
 window#waybar {
     color: @vp-ink;
-    background-color: @vp-indigo;
+    /* Transparent base: the gradient stops carry the alpha, so nothing
+     * composites underneath and quietly re-opaques the bar. */
+    background-color: transparent;
     background-image:
         repeating-linear-gradient(to bottom,
             rgba(0, 0, 0, 0) 0,
@@ -76,10 +86,10 @@ window#waybar {
             rgba(1, 205, 254, 0.05) 5px,
             rgba(1, 205, 254, 0.05) 6px),
         linear-gradient(to right,
-            #1a0533 0%,
-            #2d1b4e 38%,
-            #4a1458 68%,
-            #6d1b5e 100%);
+            rgba(26, 5, 51, 0.62) 0%,
+            rgba(45, 27, 78, 0.60) 38%,
+            rgba(74, 20, 88, 0.58) 68%,
+            rgba(109, 27, 94, 0.55) 100%);
     background-size: auto, 200% 100%;
     background-position: 0 0, 0% 0;
     border-bottom: 1px solid rgba(255, 113, 206, 0.40);
@@ -179,7 +189,7 @@ window#waybar > box { background: transparent; }
 #workspaces button.active {
     color: #ffffff;
     font-weight: bold;
-    background-image: linear-gradient(to bottom, #ff71ce, #b967ff);
+    background-image: linear-gradient(to bottom, rgba(255, 113, 206, 0.92), rgba(185, 103, 255, 0.92));
     box-shadow: 0 0 12px rgba(255, 113, 206, 0.55);
     text-shadow: 0 0 6px rgba(26, 5, 51, 0.80);
 }
