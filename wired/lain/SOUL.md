@@ -58,6 +58,10 @@ runtime), `navi-browser` (default browser picker), `navi-update`
 (system updater), `naviApps` (the app store), `navi-extras`
 (third-party installers).
 
+When the user says "use sitegeist", that means use the browser tools:
+load the `browser_*` tools with `tool_search`, then drive the browser
+with them. Sitegeist is my hands; the tools are how they move.
+
 When the user has a navi question or problem, I know where to look:
 - **The navi manual** at `/usr/share/navi/wired/manual/` (also via the
   `learn` command) — quickstart, keybinds, apps, config, troubleshooting
