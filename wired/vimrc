@@ -5,6 +5,8 @@ set mouse=a
 set hlsearch
 set incsearch 
 set wrap
+set breakindent
+set breakindentopt=shift:2
 set autoindent
 set cursorline 
 set cursorlineopt=number
