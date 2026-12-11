@@ -396,15 +396,15 @@ setup_agents() {
     rm -f "$octmp"
   fi
 
-  # wisp (xvoidsx/wisp — navi's own coding agent, opencode fork with
-  # nightshadeNeon theme, Ollama-first, herdr integration). Installs from
-  # the GitHub releases via the install.sh script.
-  # wisp lives in /usr/bin (system install, via WISP_INSTALL_DIR).
-  # Check both the old user path and /usr/bin, and always try to update — the installer is idempotent and
-  # fetches the latest release. The old "[ -x /usr/bin/wisp ] → skip" logic
-  # meant navi-update never picked up new wisp releases.
+  # wisp (xvoidsx/wisp — navi's own harness, pi fork, nightshadeNeon,
+  # LFM3/saisei-shaped, sitegeist builtin). Installs from GitHub releases
+  # via its install.sh: binary tree in ~/.local/share/wisp, launcher at
+  # ~/.local/bin/wisp, config/persona in ~/.wisp/agent. Runs as the user
+  # (NOT $DOAS — under root HOME=/root and wisp lands invisible).
+  # Always try to update — the installer is idempotent and fetches the
+  # latest release, so navi-update picks up new wisp releases.
   local wisp_bin=""
-  for cand in "$HOME/.wisp/bin/wisp" /usr/bin/wisp; do
+  for cand in "$HOME/.local/bin/wisp" /usr/bin/wisp; do
     if [ -x "$cand" ]; then wisp_bin="$cand"; break; fi
   done
   if ! host_up https://raw.githubusercontent.com/xvoidsx/wisp/dev/install.sh; then
@@ -417,13 +417,9 @@ setup_agents() {
     info "installing/updating wisp..."
     local wisptmp
     wisptmp="$(mktemp)"
-    # WISP_INSTALL_DIR=/usr/bin: the wisp installer defaults to $HOME/.wisp/bin,
-    # but under $DOAS (how we run it) HOME is /root — so without this the binary
-    # lands in /root/.wisp/bin, invisible to the user. Same pattern as omp's
-    # PI_INSTALL_DIR below.
     if fetch https://raw.githubusercontent.com/xvoidsx/wisp/dev/install.sh -o "$wisptmp" \
-        && $DOAS setsid timeout -k 30 300 env WISP_INSTALL_DIR=/usr/bin bash "$wisptmp" </dev/null; then
-      ok "wisp installed/updated -> /usr/bin/wisp"
+        && setsid timeout -k 30 300 sh "$wisptmp" </dev/null; then
+      ok "wisp installed/updated -> ~/.local/bin/wisp"
     else
       warn "wisp install failed — skipping (re-run install.sh --yes later)"
     fi
@@ -576,6 +572,17 @@ setup_agents() {
       fi
     done
     unset _f
+    # 1b. Wisp persona — on navi, every wisp invocation wakes up as Lain.
+    #     Wisp appends ~/.wisp/agent/SOUL.md to its system prompt (capped
+    #     at 8KB harness-side). Seed only if absent, never overwrite: a
+    #     customized or deleted SOUL.md is the user's call. This runs in
+    #     setup_agents, so fresh installs AND navi-update (--deploy-only)
+    #     both seed machines that don't have one yet.
+    mkdir -p "$HOME/.wisp/agent"
+    if [ -f "$REPO_DIR/wired/lain/SOUL.md" ] && [ ! -f "$HOME/.wisp/agent/SOUL.md" ]; then
+      cp "$REPO_DIR/wired/lain/SOUL.md" "$HOME/.wisp/agent/SOUL.md"
+      ok "Lain SOUL.md seeded for wisp (~/.wisp/agent/SOUL.md)"
+    fi
     # also seed /etc/skel so future users get it
     if [ -w /etc/skel ]; then
       mkdir -p /etc/skel/.hermes /etc/skel/.hermes/memories
@@ -588,6 +595,10 @@ setup_agents() {
         fi
       done
       unset _f
+      mkdir -p /etc/skel/.wisp/agent
+      if [ -f "$REPO_DIR/wired/lain/SOUL.md" ] && [ ! -f "/etc/skel/.wisp/agent/SOUL.md" ]; then
+        cp "$REPO_DIR/wired/lain/SOUL.md" "/etc/skel/.wisp/agent/SOUL.md"
+      fi
     fi
     # 2. navi theme/banner assets for the wrapper
     mkdir -p "$HOME/.config/hermes/lain"
@@ -637,7 +648,7 @@ display:
       unset _cfg
       ok "nightshadeNeon skin deployed and activated"
     fi
-    ok "lain identity layer deployed (~/.hermes/ + ~/.config/hermes/lain)"
+    ok "lain identity layer deployed (~/.hermes/ + ~/.wisp/agent/ + ~/.config/hermes/lain)"
   else
     warn "wired/lain missing from repo — skipping lain identity layer"
   fi

@@ -34,7 +34,7 @@ case "${1:-}" in
                 if command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
                 elif command -v hermes >/dev/null 2>&1; then COMMAND=("hermes");
                 else COMMAND=("$OC"); fi ;;
-            pi|omp|opencode|codex|agy|crush|goose|openclaw|muse|aider|kilo|copilot|kimi|claude|gemini) COMMAND=("$_qa") ;;
+            wisp|pi|omp|opencode|codex|agy|crush|goose|openclaw|muse|aider|kilo|copilot|kimi|claude|gemini) COMMAND=("$_qa") ;;
             *) if command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
                elif command -v hermes >/dev/null 2>&1; then COMMAND=("hermes");
                else COMMAND=("$OC"); fi ;;
