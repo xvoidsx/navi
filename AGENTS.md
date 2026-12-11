@@ -300,8 +300,10 @@ ollama models, each response scored 1-5 by a local judge model,
 scoreboard with averages and a winner),
 providers (API keys). The default agent is stored in
 `~/.config/navi/default-agent` (whitelisted to known harness binaries);
-`navi-Q`/`navi-Qx` read it, falling back to hermes (Lain) via `navi-lain`,
-then opencode — and the center's harnesses tab shows the same default
+`navi-Q`/`navi-Qx` read it, falling back to **wisp** (navi's default
+harness since 2026-12-11 — xvoidsx's pi fork, Lain persona seeded at
+`~/.wisp/agent/SOUL.md`, sitegeist builtin, LFM3 default model), then
+hermes (Lain) via `navi-lain`, then opencode — and the center's harnesses tab shows the same default
 (pink ♥), so the marker and Alt+A never disagree.
 
 Scope is honest by design: herdr only sees its own panes, so bare-terminal

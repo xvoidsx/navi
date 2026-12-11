@@ -363,10 +363,10 @@ type harness struct {
 
 var knownHarnesses = []struct{ bin, hint string }{
 	{"opencode", "ships with navi"},
-	{"wisp", "ships with navi"},
+	{"wisp", "ships with navi — default agent (Lain)"},
 	{"omp", "ships with navi"},
 	{"goose", "ships with navi"},
-	{"hermes", "ships with navi — default agent (Lain)"},
+	{"hermes", "ships with navi"},
 	{"openclaw", "naviApps → Agents shelf"},
 	{"muse", "naviApps → Agents shelf"},
 	{"pi", "naviApps → Agents shelf"},
@@ -396,7 +396,16 @@ func readDefaultAgent() string {
 		}
 	}
 	// no file yet (or garbage in it): resolve the same way navi-Q does —
-	// Lain first, then opencode. The center must show what alt+a opens.
+	// wisp (Lain) first, then hermes, then opencode. The center must
+	// show what alt+a opens.
+	if _, err := exec.LookPath("wisp"); err == nil {
+		return "wisp"
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		if _, serr := os.Stat(filepath.Join(home, ".local", "bin", "wisp")); serr == nil {
+			return "wisp"
+		}
+	}
 	if _, err := exec.LookPath("navi-lain"); err == nil {
 		return "hermes"
 	}
@@ -420,10 +429,17 @@ func pollHarnesses() []harness {
 	for _, h := range knownHarnesses {
 		_, err := exec.LookPath(h.bin)
 		installed := err == nil
-		// wisp installs to ~/.wisp/bin which may not be in PATH for GUI launches
+		// wisp installs to ~/.local/bin (legacy: ~/.wisp/bin), which may
+		// not be in PATH for GUI launches
 		if !installed && h.bin == "wisp" {
-			if _, serr := os.Stat(filepath.Join(home, ".wisp", "bin", "wisp")); serr == nil {
-				installed = true
+			for _, cand := range []string{
+				filepath.Join(home, ".local", "bin", "wisp"),
+				filepath.Join(home, ".wisp", "bin", "wisp"),
+			} {
+				if _, serr := os.Stat(cand); serr == nil {
+					installed = true
+					break
+				}
 			}
 		}
 		out = append(out, harness{Bin: h.bin, Installed: installed, Hint: h.hint})

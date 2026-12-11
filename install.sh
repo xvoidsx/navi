@@ -343,7 +343,7 @@ host_up() { # host_up <url> -> 0 if the host answers a quick probe
 }
 
 setup_agents() {
-  step "agent runtime (ollama, opencode, omp, goose, hermes)"
+  step "agent runtime (ollama, wisp, opencode, omp, goose, hermes)"
 
   if command -v ollama >/dev/null 2>&1; then
     ok "ollama already installed"
@@ -396,8 +396,9 @@ setup_agents() {
     rm -f "$octmp"
   fi
 
-  # wisp (xvoidsx/wisp — navi's own harness, pi fork, nightshadeNeon,
-  # LFM3/saisei-shaped, sitegeist builtin). Installs from GitHub releases
+  # wisp (xvoidsx/wisp — navi's DEFAULT harness and default agent
+  # ("Lain", persona seeded below): pi fork, nightshadeNeon,
+  # LFM3/saisei-shaped, sitegeist builtin, LFM3 default model). Installs from GitHub releases
   # via its install.sh: binary tree in ~/.local/share/wisp, launcher at
   # ~/.local/bin/wisp, config/persona in ~/.wisp/agent. Runs as the user
   # (NOT $DOAS — under root HOME=/root and wisp lands invisible).
@@ -503,7 +504,8 @@ setup_agents() {
     rm -f "$herdr_tmp"
   fi
 
-  # hermes (Nous Research's open-source agent — navi's default agent, "Lain"):
+  # hermes (Nous Research's open-source agent — ships alongside wisp,
+  # selectable in the agent center; wisp is the default since 2026-12-11):
   # self-improving AI agent with persistent memory. MIT licensed.
   # Install script is fetched first (never pipe-to-bash), then run with
   # the standard timeout/setsid treatment. The Lain identity layer

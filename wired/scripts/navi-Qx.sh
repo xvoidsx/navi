@@ -23,12 +23,14 @@ APP_ID="navi-Q"
 case "${1:-}" in
     agent)
         # default agent, chosen in the agent center (~/.config/navi/default-agent).
-        # hermes ("Lain") is navi's default; opencode is the fallback.
+        # wisp ("Lain") is navi's default; hermes, then opencode, fall back.
         # the user's explicit choice always wins.
         _qa="$(cat "$HOME/.config/navi/default-agent" 2>/dev/null)"
         case "$_qa" in
-            pi|omp|opencode|codex|agy|crush|goose|hermes|openclaw|muse|aider|kilo|copilot|kimi|claude|gemini) COMMAND=("$_qa") ;;
-            *) if command -v hermes >/dev/null 2>&1; then COMMAND=("hermes"); else COMMAND=("$OC"); fi ;;
+            wisp|pi|omp|opencode|codex|agy|crush|goose|hermes|openclaw|muse|aider|kilo|copilot|kimi|claude|gemini) COMMAND=("$_qa") ;;
+            *) if command -v wisp >/dev/null 2>&1; then COMMAND=("wisp");
+               elif command -v hermes >/dev/null 2>&1; then COMMAND=("hermes");
+               else COMMAND=("$OC"); fi ;;
         esac
         unset _qa
         ;;

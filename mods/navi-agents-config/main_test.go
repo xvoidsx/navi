@@ -68,7 +68,7 @@ func TestImportFromEnv(t *testing.T) {
 func TestDefaultAgentRoundTrip(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	// no navi-lain/hermes anywhere, so the no-file fallback is opencode.
+	// no wisp/navi-lain/hermes anywhere, so the no-file fallback is opencode.
 	t.Setenv("PATH", t.TempDir())
 
 	if got := readDefaultAgent(); got != "opencode" {
@@ -87,6 +87,20 @@ func TestDefaultAgentRoundTrip(t *testing.T) {
 	}
 	if got := readDefaultAgent(); got != "opencode" {
 		t.Fatalf("garbage file: got %q, want opencode", got)
+	}
+	// wisp present in ~/.local/bin (not on PATH): wisp is the default.
+	binDir := filepath.Join(home, ".local", "bin")
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(binDir, "wisp"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	if got := readDefaultAgent(); got != "wisp" {
+		t.Fatalf("wisp installed, no file: got %q, want wisp", got)
 	}
 }
 
