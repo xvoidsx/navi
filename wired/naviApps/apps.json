@@ -1535,6 +1535,18 @@
     "icon": "🛰️"
   },
   {
+    "id": "agent-lumo-code",
+    "name": "Lumo Code",
+    "summary": "Proton's private terminal coding agent — open source (GPL-3.0), no training on your code, privacy mode masks sensitive details before sending. Runs local models through Ollama with no account, or Lumo models on a paid Proton plan.",
+    "category": "agents",
+    "source": "agent",
+    "package": "lumo",
+    "install": "curl -fsSL https://lumo.protondownload.com/code/latest/install.sh | sh",
+    "remove": "rm -rf ~/.local/bin/lumo",
+    "homepage": "https://proton.me/lumo/code",
+    "icon": "🟣"
+  },
+  {
     "id": "agent-droid",
     "name": "Droid",
     "summary": "Factory's terminal coding agent — curl-installed, auth via login or API key.",
