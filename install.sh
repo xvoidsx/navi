@@ -694,7 +694,7 @@ display:
 #      never floats on navivim's main.
 # The neovim release is pinned too: never float on the moving `stable`
 # tag in a shipped ISO (same rule as goose's GOOSE_VERSION).
-NAVIVIM_PIN="82440c2a21086c26c5e3b029acc52a95d9bd460d"
+NAVIVIM_PIN="3090acdfba610f3e4ddb379ea2c916696e2b08ff"
 NAVIVIM_NVIM_VERSION="v0.12.5"
 
 setup_navivim() {
