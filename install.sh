@@ -1932,6 +1932,46 @@ setup_sable() {
   fi
 }
 
+setup_element_launcher() {
+  # Element is optional (naviApps), so stay silent when it isn't installed.
+  command -v element-desktop >/dev/null 2>&1 || return 0
+  step "element launcher (keyring fix)"
+  # Electron doesn't detect gnome-keyring on navi, so Element opens with
+  # "unsupported keyring / database cannot be opened" unless launched with
+  # --password-store=gnome-libsecret (bench-validated 2026-10-01). The old
+  # fix patched Element's packaged desktop file, which every Element update
+  # overwrites. Shadow it under /usr/local/share/applications instead —
+  # which outranks /usr/share/applications and apt never touches — generated
+  # from the packaged file so it tracks upstream launcher changes. A
+  # user-level ~/.local/share/applications/element-desktop.desktop still
+  # wins over this, which is correct: customized configs are sacred.
+  local src="/usr/share/applications/element-desktop.desktop"
+  local dst="/usr/local/share/applications/element-desktop.desktop"
+  if [ ! -f "$src" ]; then
+    warn "packaged element-desktop.desktop not found — skipping launcher override"
+    return 0
+  fi
+  local tmp
+  tmp="$(mktemp)" || { warn "mktemp failed — skipping element launcher override"; return 0; }
+  # Insert the flag right after the element-desktop executable token on
+  # Exec lines only (covers bare, /usr/bin/, /opt/Element/ forms and
+  # desktop actions); lines already carrying a password-store are left
+  # alone, so re-runs never double-append.
+  sed -E '/^Exec=/ { /password-store=/! s#^(Exec=([^[:space:]]*/)?element-desktop)([[:space:]]|$)#\1 --password-store=gnome-libsecret\3# }' \
+    "$src" > "$tmp"
+  if grep -q '^Exec=.*--password-store=gnome-libsecret' "$tmp"; then
+    if $DOAS install -d -m 755 /usr/local/share/applications \
+      && $DOAS install -m 644 "$tmp" "$dst"; then
+      ok "element-desktop.desktop override adds --password-store=gnome-libsecret (survives Element updates)"
+    else
+      warn "could not write element launcher override"
+    fi
+  else
+    warn "could not add --password-store=gnome-libsecret to Element's Exec line — skipping launcher override"
+  fi
+  rm -f "$tmp"
+}
+
 setup_cyberia() {
   step "cyberia (xvoidsx's nightshadeNeon Matrix client)"
   # Friendly fork of pkulak's matui — pinned release, one static binary.
@@ -2733,6 +2773,7 @@ main() {
     setup_webapps
     setup_telegram
     setup_sable
+    setup_element_launcher
     setup_cyberia
     setup_navi_radio
     setup_sumi
@@ -2780,6 +2821,7 @@ main() {
   setup_webapps
   setup_telegram
   setup_sable
+  setup_element_launcher
   setup_cyberia
   setup_navi_radio
   setup_sumi
