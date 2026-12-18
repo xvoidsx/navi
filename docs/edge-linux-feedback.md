@@ -40,9 +40,20 @@ For context on where these issues bite:
 | ID | Issue | Detail | Reported | Status |
 |----|-------|--------|----------|--------|
 | EDGE-LINUX-001 | Copilot button broken on Linux | The Copilot button in the toolbar does not function on Linux builds. | 2026-09-23, via Edge in-app feedback (screenshot + video + write-up) | Fixed in Dev channel — verified 2026-10-11 (sidebar opens, greets by name); Stable pending verification |
-| EDGE-LINUX-002 | "Use system title bar and borders" has no effect | Enabling the option produces no change at all — the custom Edge chrome stays exactly as it was, as if the toggle weren't there. | 2026-09-23, via Edge in-app feedback (screenshot + video + write-up) | Open — awaiting Edge team response |
+| EDGE-LINUX-002 | "Use system title bar and borders" has no effect | Enabling the option produces no change at all — the custom Edge chrome stays exactly as it was, as if the toggle weren't there. | 2026-09-23, via Edge in-app feedback (screenshot + video + write-up) | Fixed in Dev channel — verified 2026-12-18 on navi (system title bars working); Stable pending verification |
+
+Both bugs we filed are now fixed in the Dev channel. Whether our September
+feedback contributed to either fix is unknown — the Edge team's bug notes
+aren't public to us — but the timing is suggestive: Copilot about three
+weeks after the report, the title bar about twelve.
 
 ## Feedback log
+
+- **2026-12-18** — EDGE-LINUX-002 verified fixed on the Dev channel. Raven
+  confirmed on navi that system title bars now work — Edge hands its window
+  chrome to the system like a well-behaved native app. Stable channel still
+  pending verification. With this, both issues from the September submission
+  are fixed in Dev.
 
 - **2026-10-11** — EDGE-LINUX-001 verified fixed on the Dev channel. Raven
   installed Edge Dev (via the new `edge-dev` navi-extras entry) to check,
