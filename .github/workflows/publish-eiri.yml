@@ -5,6 +5,8 @@
 #     Electron apps (navi-radio/sumi/FOSSfit), cyberia v1.1.6, tailscale fix.
 #   - build 29 (2026-11-03): Sable is the default GUI Matrix client
 #     (Element stays in naviApps).
+#   - build 36 (2026-12-21): Luna wallpapers (glitchtrip, memento-mori),
+#     OpenMono default mono, wisp default agent, Element keyring launcher.
 #
 # eiri ISOs build as workflow artifacts (private — downloading needs a
 # GitHub login). This workflow promotes one to a public GitHub Release
