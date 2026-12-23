@@ -1366,7 +1366,7 @@
   {
     "id": "agent-wisp",
     "name": "Wisp",
-    "summary": "xvoidsx's navi-native coding harness — pi fork, nightshadeNeon, LFM3/saisei-shaped, sitegeist builtin, Ollama local by default.",
+    "summary": "xvoidsx's navi-native coding harness — pi fork, nightshadeNeon, saisei-abliterated by default, sitegeist builtin, Ollama local by default.",
     "category": "agents",
     "source": "agent",
     "package": "wisp",

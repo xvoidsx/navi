@@ -398,7 +398,8 @@ setup_agents() {
 
   # wisp (xvoidsx/wisp — navi's DEFAULT harness and default agent
   # ("Lain", persona seeded below): pi fork, nightshadeNeon,
-  # LFM3/saisei-shaped, sitegeist builtin, LFM3 default model). Installs from GitHub releases
+  # saisei-abliterated-shaped, sitegeist builtin, saisei-abliterated
+  # default model). Installs from GitHub releases
   # via its install.sh: binary tree in ~/.local/share/wisp, launcher at
   # ~/.local/bin/wisp, config/persona in ~/.wisp/agent. Runs as the user
   # (NOT $DOAS — under root HOME=/root and wisp lands invisible).
@@ -585,6 +586,19 @@ setup_agents() {
       cp "$REPO_DIR/wired/lain/SOUL.md" "$HOME/.wisp/agent/SOUL.md"
       ok "Lain SOUL.md seeded for wisp (~/.wisp/agent/SOUL.md)"
     fi
+    # 1c. Saisei-abliterated Modelfile — the recipe for navi's default
+    #     local model (saisei-abliterated:latest, heretic-abliterated
+    #     LFM3 Q4_K_M from Hugging Face; provisioned by
+    #     ensure_saisei_model / navi-saisei-pull.service below). Unlike
+    #     SOUL.md this file is navi's own, not user config, so deploy
+    #     refreshes it wholesale on every install/update — the model
+    #     definition stays current even though an existing user's wisp
+    #     models/settings/SOUL are never rewritten.
+    if [ -f "$REPO_DIR/wired/lain/Modelfile.saisei-abliterated" ]; then
+      install -m 0644 "$REPO_DIR/wired/lain/Modelfile.saisei-abliterated" \
+        "$HOME/.wisp/agent/Modelfile.saisei-abliterated"
+      ok "Modelfile.saisei-abliterated -> ~/.wisp/agent/ (refreshed; navi's file)"
+    fi
     # also seed /etc/skel so future users get it
     if [ -w /etc/skel ]; then
       mkdir -p /etc/skel/.hermes /etc/skel/.hermes/memories
@@ -600,6 +614,11 @@ setup_agents() {
       mkdir -p /etc/skel/.wisp/agent
       if [ -f "$REPO_DIR/wired/lain/SOUL.md" ] && [ ! -f "/etc/skel/.wisp/agent/SOUL.md" ]; then
         cp "$REPO_DIR/wired/lain/SOUL.md" "/etc/skel/.wisp/agent/SOUL.md"
+      fi
+      # Modelfile in skel refreshes like the user's copy — ours, not theirs.
+      if [ -f "$REPO_DIR/wired/lain/Modelfile.saisei-abliterated" ]; then
+        install -m 0644 "$REPO_DIR/wired/lain/Modelfile.saisei-abliterated" \
+          "/etc/skel/.wisp/agent/Modelfile.saisei-abliterated"
       fi
     fi
     # 2. navi theme/banner assets for the wrapper
@@ -675,6 +694,12 @@ display:
   else
     warn "scripts/goose-herdr missing from repo — skipping goose/herdr awareness"
   fi
+
+  # Default-model provisioning: deploy the first-boot unit first (the
+  # guarantee), then try right now when a daemon + network are already
+  # there. Neither path touches existing wisp config or SOUL.md.
+  deploy_saisei_pull_service
+  ensure_saisei_model
 }
 
 # ---------------------------------------------------------------- NaviVim
@@ -1040,6 +1065,67 @@ deploy_model_pull_service() {
   mkdir -p "$unit_dir/default.target.wants"
   ln -sf "../navi-model-pull.service" "$unit_dir/default.target.wants/navi-model-pull.service"
   ok "navi-model-pull.service -> ~/.config/systemd/user/ (first-boot gemma3:270m pull)"
+}
+
+# Saisei-abliterated provisioning — navi's default local model
+# (saisei-abliterated:latest, the heretic-abliterated LFM3 1.7B cut,
+# Q4_K_M from xxvoidsxx on Hugging Face, created from
+# wired/lain/Modelfile.saisei-abliterated). navi owns model provisioning;
+# wisp owns config seeding (fresh installs seed saisei-abliterated as the
+# default from wisp itself). Provisioning never rewrites an existing
+# user's wisp models.json/settings.json/SOUL.md — their chosen default
+# stays theirs until they pick saisei-abliterated in /model. miko is
+# shelved until the Minico abliterate is duped; she flips the same way.
+# Best-effort here (daemon + network permitting); the first-boot unit
+# below is the guarantee for ISO chroot installs, where no daemon exists
+# to dial at provision time.
+ensure_saisei_model() {
+  if ! command -v ollama >/dev/null 2>&1; then
+    warn "ollama not found — skipping saisei-abliterated provisioning (navi-saisei-pull.service retries at first login)"
+    return 0
+  fi
+  if ollama list 2>/dev/null | grep -q "^saisei-abliterated"; then
+    ok "ollama model saisei-abliterated:latest already present"
+    return 0
+  fi
+  if ! ollama list >/dev/null 2>&1; then
+    info "ollama daemon not reachable yet — navi-saisei-pull.service provisions saisei-abliterated at first login"
+    return 0
+  fi
+  local modelfile="$HOME/.wisp/agent/Modelfile.saisei-abliterated"
+  [ -f "$modelfile" ] || modelfile="$REPO_DIR/wired/lain/Modelfile.saisei-abliterated"
+  if [ ! -f "$modelfile" ]; then
+    warn "Modelfile.saisei-abliterated missing — skipping saisei-abliterated provisioning"
+    return 0
+  fi
+  if ! host_up https://huggingface.co; then
+    warn "huggingface.co unreachable — skipping saisei-abliterated provisioning (navi-saisei-pull.service retries at first login)"
+    return 0
+  fi
+  info "provisioning saisei-abliterated:latest (HF Q4_K_M, about 1.1 GB, one time)..."
+  if timeout -k 30 1800 ollama pull hf.co/xxvoidsxx/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M \
+      && timeout -k 30 300 ollama create saisei-abliterated -f "$modelfile"; then
+    ok "saisei-abliterated:latest ready"
+  else
+    warn "could not provision saisei-abliterated — navi-saisei-pull.service retries at first login (or run: scripts/system/navi-saisei-default-setup.sh)"
+  fi
+}
+
+# First-boot saisei-abliterated provisioning service — the ISO-chroot
+# guarantee beside deploy_model_pull_service (gemma3:270m, Hey Lain's
+# brain, untouched). Same pattern: direct symlink enable because
+# `systemctl --user enable` has no user bus during provisioning; the
+# unit's ExecCondition no-ops once saisei-abliterated exists and it
+# disables itself after a successful provision.
+deploy_saisei_pull_service() {
+  local src="$REPO_DIR/wired/systemd/navi-saisei-pull.service"
+  [ -f "$src" ] || { warn "missing navi-saisei-pull.service — skipping first-boot saisei-abliterated provisioning"; return 0; }
+  local unit_dir="$HOME/.config/systemd/user"
+  mkdir -p "$unit_dir"
+  install -m 0644 "$src" "$unit_dir/navi-saisei-pull.service"
+  mkdir -p "$unit_dir/default.target.wants"
+  ln -sf "../navi-saisei-pull.service" "$unit_dir/default.target.wants/navi-saisei-pull.service"
+  ok "navi-saisei-pull.service -> ~/.config/systemd/user/ (first-boot saisei-abliterated provisioning)"
 }
 
 # Hey Lain voice assistant (eiri): deploys mods/hey-lain to

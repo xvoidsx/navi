@@ -307,7 +307,11 @@ providers (API keys). The default agent is stored in
 `~/.config/navi/default-agent` (whitelisted to known harness binaries);
 `navi-Q`/`navi-Qx` read it, falling back to **wisp** (navi's default
 harness since 2026-12-11 — xvoidsx's pi fork, Lain persona seeded at
-`~/.wisp/agent/SOUL.md`, sitegeist builtin, LFM3 default model), then
+`~/.wisp/agent/SOUL.md`, sitegeist builtin, saisei-abliterated default
+model — heretic-abliterated LFM3 Q4_K_M, provisioned by install.sh /
+`navi-saisei-pull.service` from `wired/lain/Modelfile.saisei-abliterated`;
+existing users' wisp config/SOUL are never rewritten, miko shelved until
+the Minico abliterate is duped), then
 hermes (Lain) via `navi-lain`, then opencode — and the center's harnesses tab shows the same default
 (pink ♥), so the marker and Alt+A never disagree.
 
