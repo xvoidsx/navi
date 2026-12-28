@@ -1768,6 +1768,18 @@
     "icon": "🐞"
   },
   {
+    "id": "native-elaris",
+    "name": "Elaris",
+    "summary": "Arc-style Spaces, vertical tabs and split view on Ladybird's independent engine. Public beta, from Elaris's own apt repo.",
+    "category": "Internet",
+    "source": "native",
+    "package": "elaris",
+    "install": "navi-extras --install elaris",
+    "remove": "doas apt remove -y elaris",
+    "homepage": "https://www.elarisbrowser.com/",
+    "icon": "✨"
+  },
+  {
     "id": "native-helium",
     "name": "Helium",
     "summary": "Minimal, ungoogled Chromium — fast, private, productized. The likely accela base.",
