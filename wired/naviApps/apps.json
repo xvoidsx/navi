@@ -353,6 +353,21 @@
     "icon": "🎶"
   },
   {
+    "id": "web-flowtunes",
+    "name": "FlowTunes",
+    "summary": "AI-generated focus music, always playing — pick a genre like lo-fi hip-hop and let it stream.",
+    "category": "Multimedia",
+    "source": "webapp",
+    "package": "flowtunes",
+    "url": "https://www.flowtunes.app",
+    "install": "navi-webapp install flowtunes",
+    "downloadUrl": "webapps/flowtunes.desktop",
+    "desktopEntry": "[Desktop Entry]\nVersion=1.0\nName=FlowTunes\nExec=navi-browser-run --force-dark-mode --app=https://www.flowtunes.app\nComment=FlowTunes as a navi webapp\nTerminal=false\nType=Application\nIcon=navi-flowtunes\nStartupNotify=true\nCategories=AudioVideo;Audio;",
+    "homepage": "https://www.flowtunes.app",
+    "logo": "icons/flowtunes.svg",
+    "icon": "🎧"
+  },
+  {
     "id": "web-whatsapp",
     "name": "WhatsApp",
     "summary": "Chat in the browser via WhatsApp Web.",
