@@ -8,7 +8,7 @@
 #######################################################
 set -e
 x="= = = = = NaviVim installer = = = = ="
-NAVIVIM_PIN="82440c2a21086c26c5e3b029acc52a95d9bd460d"
+NAVIVIM_PIN="3090acdfba610f3e4ddb379ea2c916696e2b08ff"
 NAVIVIM_NVIM_VERSION="v0.12.5"
 
 install_navivim() {
