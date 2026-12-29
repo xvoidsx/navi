@@ -5,7 +5,8 @@
 # Installs the navi "wired" desktop layer on Debian 13 (trixie):
 #   packages -> /usr/share/navi/wired (the iron structure) -> ~/.config/*
 #   commands -> /usr/bin + /usr/share/applications (rofi-visible)
-#   agent runtime: ollama, opencode, omp, goose -> /usr/bin
+#   agent runtime: ollama, wisp, opencode, omp, herdr (defaults;
+#   hermes/goose/codex/antigravity/openclaw are naviApps-optional)
 #   editor: NaviVim (default terminal IDE) -> /usr/local + /etc/skel
 #   doas, flatpak/flathub, wallpapers, first-boot behavior
 #
@@ -311,7 +312,12 @@ build_mpvpaper() {
 
 # ---------------------------------------------------------------- agents
 
-# Agent-native from the first boot: ollama runtime, opencode, omp, goose, hermes.
+# Agent-native from the first boot: ollama runtime + the default
+# harnesses wisp (default agent), opencode, omp, and herdr (runtime).
+# Hermes, goose, codex, antigravity, openclaw and pi are optional
+# (navi-extras / naviApps agents shelf) since the 2026-12-29 sweep:
+# one opinion about agents on a fresh machine, everything else one
+# pick away. navi-update never uninstalls an existing optional agent.
 # Binaries land in /usr/bin (or /usr/local/bin via npm) so every user on
 # the machine gets them.
 #
@@ -326,10 +332,10 @@ build_mpvpaper() {
 # The installer scripts themselves get the same treatment: every one runs
 # under `timeout -k 30 300` with stdin from /dev/null, so a hung installer
 # degrades to a warning instead of wedging the whole provision (seen on the
-# Cloudbook with the omp and pi installers). Exception: hermes gets 20 minutes
-# (timeout -k 60 1200) — it downloads ~120MB of Python plus a full dep sync,
-# and 5 minutes isn't enough on slow hardware (killed mid-install on the Acer,
-# 2026-10-10). Third-party install scripts
+# Cloudbook with the omp and pi installers). Hermes used to be the
+# exception here (20-minute timeout, ~120MB of Python plus a full dep
+# sync) — that cost is exactly why it left the default path; its
+# optional installer keeps the long timeout. Third-party install scripts
 # additionally run under `setsid` (no controlling terminal): pi's official
 # installer waits for a keypress on /dev/tty when a terminal is present,
 # and detaching takes its designed non-interactive path instead.
@@ -343,7 +349,7 @@ host_up() { # host_up <url> -> 0 if the host answers a quick probe
 }
 
 setup_agents() {
-  step "agent runtime (ollama, wisp, opencode, omp, goose, hermes)"
+  step "agent runtime (ollama, wisp, opencode, omp, herdr)"
 
   if command -v ollama >/dev/null 2>&1; then
     ok "ollama already installed"
@@ -452,33 +458,14 @@ setup_agents() {
   # It's available opt-in via `navi-extras --install pi` instead, where
   # interactivity is fine because the user explicitly chose to run it.
 
-  # goose (aaif-goose/goose — ex-Block, now the Linux Foundation's Agentic
-  # AI Foundation): open-source AI agent, CLI + desktop app. Its install
-  # script is designed for non-interactive use (automation/docker): both
-  # interactive points are tty-guarded and degrade gracefully — the anti-pi.
-  # GOOSE_BIN_DIR pins the install location like omp's PI_INSTALL_DIR;
-  # GOOSE_VERSION pins the release (never float on the moving `stable` tag
-  # in a shipped ISO); the musl variant is fully static (sidesteps libssl).
-  # CONFIGURE=false is explicit: first-run `goose configure` happens at
-  # user-invocation time, never during provisioning. The script unpacks a
-  # .tar.bz2, so bzip2 must be in PKGS.
-  if [ -x /usr/bin/goose ]; then
-    ok "goose already in /usr/bin"
-  elif ! host_up https://github.com/aaif-goose/goose/releases/download/v1.50.1/download_cli.sh; then
-    warn "goose release unreachable — skipping goose (re-run install.sh --yes later)"
-  else
-    info "installing goose v1.50.1..."
-    local goosetmp
-    goosetmp="$(mktemp)"
-    if fetch https://github.com/aaif-goose/goose/releases/download/v1.50.1/download_cli.sh -o "$goosetmp" \
-        && $DOAS setsid timeout -k 30 300 env GOOSE_BIN_DIR=/usr/bin GOOSE_VERSION=v1.50.1 GOOSE_LINUX_VARIANT=musl CONFIGURE=false bash "$goosetmp" </dev/null \
-        && [ -x /usr/bin/goose ]; then
-      ok "goose v1.50.1 -> /usr/bin/goose"
-    else
-      warn "goose install failed — skipping (re-run install.sh --yes later)"
-    fi
-    rm -f "$goosetmp"
-  fi
+  # goose and hermes are intentionally NOT in the default install path
+  # (2026-12-29 sweep): wisp is the default harness, omp and opencode
+  # ship beside it, herdr is the runtime. Goose (pinned v1.50.1 musl)
+  # and hermes (Nous Research, ~120MB Python + dep sync — minutes on
+  # slow hardware) install opt-in via `navi-extras --install goose` /
+  # `--install hermes`, or the naviApps agents shelf, reusing the exact
+  # install logic that used to live here. Existing installs are never
+  # touched or removed by navi-update.
 
   # herdr (agent multiplexer): pinned release, one static binary, no
   # installer script. arch-aware — upstream ships x86_64 and aarch64.
@@ -505,36 +492,15 @@ setup_agents() {
     rm -f "$herdr_tmp"
   fi
 
-  # hermes (Nous Research's open-source agent — ships alongside wisp,
-  # selectable in the agent center; wisp is the default since 2026-12-11):
-  # self-improving AI agent with persistent memory. MIT licensed.
-  # Install script is fetched first (never pipe-to-bash), then run with
-  # the standard timeout/setsid treatment. The Lain identity layer
-  # (persona, theme) deploys from wired/lain/ to ~/.config/hermes/lain.
-  if command -v hermes >/dev/null 2>&1; then
-    ok "hermes already installed"
-  elif ! host_up https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh; then
-    warn "hermes installer unreachable — skipping hermes (re-run install.sh --yes later)"
-  else
-    info "installing hermes (Nous Research)..."
-    local hermestmp
-    hermestmp="$(mktemp)"
-    if fetch https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh -o "$hermestmp" \
-        && setsid timeout -k 60 1200 bash "$hermestmp" --non-interactive </dev/null \
-        && command -v hermes >/dev/null 2>&1; then
-      ok "hermes -> $(command -v hermes)"
-    else
-      warn "hermes install failed — skipping (re-run install.sh --yes later)"
-    fi
-    rm -f "$hermestmp"
-  fi
-
-  # Lain identity layer: the persona, theme, and knowledge scaffolding
-  # that makes Hermes "Lain" in navi. Hermes is the engine (Nous Research,
-  # MIT — honestly attributed, never claimed as ours); Lain is the
-  # navi-configured experience on top.
+  # Lain identity layer: the persona, theme, and knowledge scaffolding.
+  # Wisp is the default engine and always gets the persona. Hermes
+  # (Nous Research, MIT — honestly attributed, never claimed as ours)
+  # is optional since 2026-12-29, so its identity targets below deploy
+  # only when hermes is actually installed — fresh machines without it
+  # get no ~/.hermes clutter, existing hermes machines keep refreshing,
+  # and `navi-extras --install hermes` seeds the layer itself.
   #
-  # TWO deployment targets:
+  # Hermes deployment targets (when hermes is present):
   #   ~/.hermes/SOUL.md + ~/.hermes/memories/{USER,MEMORY}.md — Hermes
   #     NATIVELY injects these into every session (CLI, gateway, herdr,
   #     subagents). This is what makes *every* hermes invocation Lain,
@@ -543,8 +509,13 @@ setup_agents() {
   #     navi-lain wrapper (ASCII art, THEME.md).
   # The OS suggests: we seed the persona on fresh installs but never
   # overwrite files the user has customized.
+  local hermes_present=0
+  if command -v hermes >/dev/null 2>&1 || [ -x "$HOME/.local/bin/hermes" ]; then
+    hermes_present=1
+  fi
   if [ -d "$REPO_DIR/wired/lain" ]; then
     info "deploying lain identity layer..."
+    if [ "$hermes_present" -eq 1 ]; then
     # 1. Hermes-native persona — every hermes invocation picks this up.
     #    SOUL.md lives at ~/.hermes/; USER.md and MEMORY.md live at
     #    ~/.hermes/memories/ (per Hermes docs).
@@ -575,6 +546,9 @@ setup_agents() {
       fi
     done
     unset _f
+    else
+      info "hermes not installed (optional) — skipping hermes identity layer"
+    fi
     # 1b. Wisp persona — on navi, every wisp invocation wakes up as Lain.
     #     Wisp appends ~/.wisp/agent/SOUL.md to its system prompt (capped
     #     at 8KB harness-side). Seed only if absent, never overwrite: a
@@ -601,6 +575,7 @@ setup_agents() {
     fi
     # also seed /etc/skel so future users get it
     if [ -w /etc/skel ]; then
+      if [ "$hermes_present" -eq 1 ]; then
       mkdir -p /etc/skel/.hermes /etc/skel/.hermes/memories
       if [ -f "$REPO_DIR/wired/lain/SOUL.md" ] && [ ! -f "/etc/skel/.hermes/SOUL.md" ]; then
         cp "$REPO_DIR/wired/lain/SOUL.md" "/etc/skel/.hermes/SOUL.md"
@@ -611,6 +586,7 @@ setup_agents() {
         fi
       done
       unset _f
+      fi
       mkdir -p /etc/skel/.wisp/agent
       if [ -f "$REPO_DIR/wired/lain/SOUL.md" ] && [ ! -f "/etc/skel/.wisp/agent/SOUL.md" ]; then
         cp "$REPO_DIR/wired/lain/SOUL.md" "/etc/skel/.wisp/agent/SOUL.md"
@@ -621,12 +597,16 @@ setup_agents() {
           "/etc/skel/.wisp/agent/Modelfile.saisei-abliterated"
       fi
     fi
-    # 2. navi theme/banner assets for the wrapper
-    mkdir -p "$HOME/.config/hermes/lain"
-    cp -r "$REPO_DIR/wired/lain/." "$HOME/.config/hermes/lain/"
-    if [ -w /etc/skel ]; then
-      mkdir -p /etc/skel/.config/hermes/lain
-      cp -r "$REPO_DIR/wired/lain/." /etc/skel/.config/hermes/lain/
+    # 2. navi theme/banner assets for the navi-lain wrapper (hermes only;
+    #    the wrapper itself ships regardless so it works the moment
+    #    hermes is installed from navi-extras)
+    if [ "$hermes_present" -eq 1 ]; then
+      mkdir -p "$HOME/.config/hermes/lain"
+      cp -r "$REPO_DIR/wired/lain/." "$HOME/.config/hermes/lain/"
+      if [ -w /etc/skel ]; then
+        mkdir -p /etc/skel/.config/hermes/lain
+        cp -r "$REPO_DIR/wired/lain/." /etc/skel/.config/hermes/lain/
+      fi
     fi
     # the navi-lain launcher goes to /usr/bin for every user
     if [ -f "$REPO_DIR/wired/lain/navi-lain.sh" ]; then
@@ -636,7 +616,7 @@ setup_agents() {
     # nightshadeNeon skin for Hermes — the visual layer. Deployed to
     # ~/.hermes/skins/ where Hermes natively loads it. Activated via
     # display.skin in config.yaml (merged, not overwritten).
-    if [ -f "$REPO_DIR/wired/lain/skins/nightshadeNeon.yaml" ]; then
+    if [ "$hermes_present" -eq 1 ] && [ -f "$REPO_DIR/wired/lain/skins/nightshadeNeon.yaml" ]; then
       mkdir -p "$HOME/.hermes/skins"
       cp "$REPO_DIR/wired/lain/skins/nightshadeNeon.yaml" "$HOME/.hermes/skins/"
       # activate: merge display.skin into config.yaml. Fresh installs get
@@ -669,7 +649,7 @@ display:
       unset _cfg
       ok "nightshadeNeon skin deployed and activated"
     fi
-    ok "lain identity layer deployed (~/.hermes/ + ~/.wisp/agent/ + ~/.config/hermes/lain)"
+    ok "lain identity layer deployed (~/.wisp/agent/ + hermes layer when hermes is installed)"
   else
     warn "wired/lain missing from repo — skipping lain identity layer"
   fi
@@ -682,7 +662,8 @@ display:
   # herdr. Goose auto-discovers plugins in ~/.agents/plugins/ at startup
   # (enabled by default when present). This is navi's own shipped plugin
   # (not user config), so deploy refreshes it wholesale like wired/.
-  if [ -d "$REPO_DIR/scripts/goose-herdr" ]; then
+  if [ -d "$REPO_DIR/scripts/goose-herdr" ] \
+      && { [ -x /usr/bin/goose ] || command -v goose >/dev/null 2>&1; }; then
     info "installing goose/herdr awareness plugin..."
     plugin_dest="$HOME/.agents/plugins/navi-goose-herdr"
     mkdir -p "$plugin_dest/hooks" "$plugin_dest/scripts"
@@ -691,8 +672,10 @@ display:
     cp -a "$REPO_DIR/scripts/goose-herdr/scripts/report-state.sh" "$plugin_dest/scripts/report-state.sh"
     chmod 0755 "$plugin_dest/scripts/report-state.sh"
     ok "goose reports state to herdr panes (~/.agents/plugins/navi-goose-herdr)"
-  else
+  elif [ ! -d "$REPO_DIR/scripts/goose-herdr" ]; then
     warn "scripts/goose-herdr missing from repo — skipping goose/herdr awareness"
+  else
+    info "goose not installed (optional) — skipping goose/herdr awareness plugin"
   fi
 
   # Default-model provisioning: deploy the first-boot unit first (the
@@ -872,10 +855,17 @@ setup_navicode() {
   [ -n "$tmpdir" ] && rm -rf "$tmpdir"
 
   # 4. Rina Hermes ACP — the in-editor Lain. From Open VSX (VScodium's
-  #    native registry, no sideloading).
+  #    native registry, no sideloading). It drives the hermes binary
+  #    over ACP, and hermes is optional since 2026-12-29 — so only
+  #    install the extension when hermes is present; without it the
+  #    extension would sit broken in the sidebar. naviCode itself
+  #    (theme, settings) installs either way, and an already-installed
+  #    Rina is never removed.
   #    NOTE: a bad extension ID installs nothing and raises no error —
   #    so we assert afterward. A miss must be loud, not silent.
-  if ! codium --list-extensions 2>/dev/null | grep -qi "rina-hermes-acp"; then
+  if ! command -v hermes >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/hermes" ]; then
+    info "hermes not installed (optional) — skipping Rina Hermes ACP (navi-extras --install hermes, then re-run)"
+  elif ! codium --list-extensions 2>/dev/null | grep -qi "rina-hermes-acp"; then
     codium --install-extension "JoveRina.rina-hermes-acp" 2>/dev/null || true
     if codium --list-extensions 2>/dev/null | grep -qi "rina-hermes-acp"; then
       ok "Rina Hermes ACP installed (Lain in the editor)"

@@ -365,8 +365,8 @@ var knownHarnesses = []struct{ bin, hint string }{
 	{"opencode", "ships with navi"},
 	{"wisp", "ships with navi — default agent (Lain)"},
 	{"omp", "ships with navi"},
-	{"goose", "ships with navi"},
-	{"hermes", "ships with navi"},
+	{"goose", "naviApps → Agents shelf"},
+	{"hermes", "naviApps → Agents shelf"},
 	{"openclaw", "naviApps → Agents shelf"},
 	{"muse", "naviApps → Agents shelf"},
 	{"pi", "naviApps → Agents shelf"},
@@ -396,7 +396,9 @@ func readDefaultAgent() string {
 		}
 	}
 	// no file yet (or garbage in it): resolve the same way navi-Q does —
-	// wisp (Lain) first, then hermes, then opencode. The center must
+	// wisp (Lain) first, then hermes (optional since 2026-12-29, only
+	// when its binary is actually present — the navi-lain wrapper ships
+	// regardless and proves nothing), then opencode. The center must
 	// show what alt+a opens.
 	if _, err := exec.LookPath("wisp"); err == nil {
 		return "wisp"
@@ -405,9 +407,6 @@ func readDefaultAgent() string {
 		if _, serr := os.Stat(filepath.Join(home, ".local", "bin", "wisp")); serr == nil {
 			return "wisp"
 		}
-	}
-	if _, err := exec.LookPath("navi-lain"); err == nil {
-		return "hermes"
 	}
 	if _, err := exec.LookPath("hermes"); err == nil {
 		return "hermes"

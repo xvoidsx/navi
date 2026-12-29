@@ -26,19 +26,23 @@ case "${1:-}" in
         # default agent, chosen in the agent center (~/.config/navi/default-agent).
         # wisp ("Lain" — xvoidsx's harness, persona seeded at
         # ~/.wisp/agent/SOUL.md, sitegeist builtin, LFM3 by default) is
-        # navi's default; hermes, then opencode, are the fallbacks.
+        # navi's default; hermes (optional — only when its binary is
+        # present; the navi-lain wrapper ships regardless), then
+        # opencode, are the fallbacks.
         # the user's explicit choice always wins.
         _qa="$(cat "$HOME/.config/navi/default-agent" 2>/dev/null)"
         case "$_qa" in
             hermes)
                 # Hermes presents as Lain in navi — launch via the navi-lain
                 # wrapper (banner, identity layer) not the raw binary.
-                if command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
+                # Hermes is optional: if it isn't installed, fall back to
+                # opencode instead of launching a wrapper that exits 127.
+                if command -v hermes >/dev/null 2>&1 && command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
                 elif command -v hermes >/dev/null 2>&1; then COMMAND=("hermes");
                 else COMMAND=("$OC"); fi ;;
             wisp|pi|omp|opencode|codex|agy|crush|goose|openclaw|muse|aider|kilo|copilot|kimi|claude|gemini) COMMAND=("$_qa") ;;
             *) if command -v wisp >/dev/null 2>&1; then COMMAND=("wisp");
-               elif command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
+               elif command -v hermes >/dev/null 2>&1 && command -v navi-lain >/dev/null 2>&1; then COMMAND=("navi-lain");
                elif command -v hermes >/dev/null 2>&1; then COMMAND=("hermes");
                else COMMAND=("$OC"); fi ;;
         esac

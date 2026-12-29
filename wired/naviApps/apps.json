@@ -1370,7 +1370,7 @@
   {
     "id": "agent-opencode",
     "name": "OpenCode",
-    "summary": "Pre-installed. sst's terminal coding agent — navi's default harness for agentic coding.",
+    "summary": "Pre-installed. sst's terminal coding agent — ships beside wisp (navi's default harness) and omp.",
     "category": "agents",
     "source": "agent",
     "package": "opencode",
@@ -1404,11 +1404,11 @@
   {
     "id": "agent-goose",
     "name": "Goose",
-    "summary": "Pre-installed. Block's open-source agent — runs on-device and automates the boring parts of building software.",
+    "summary": "The Linux Foundation's open-source agent (ex-Block) — runs on-device and automates the boring parts of building software. Optional install.",
     "category": "agents",
     "source": "agent",
     "package": "goose",
-    "install": "goose",
+    "install": "navi-extras --install goose",
     "homepage": "https://block.github.io/goose/",
     "icon": "🪿"
   },
@@ -1426,11 +1426,11 @@
   {
     "id": "agent-hermes",
     "name": "Hermes — Lain",
-    "summary": "Nous Research's open-source agent with persistent memory — it learns your workflows instead of forgetting them. Ships as navi's default agent, configured as Lain with the nightshadeNeon theme.",
+    "summary": "Nous Research's open-source agent with persistent memory — it learns your workflows instead of forgetting them. Optional install, configured as Lain with the nightshadeNeon theme.",
     "category": "agents",
     "source": "agent",
     "package": "hermes",
-    "install": "ships by default — run 'navi-lain' or press Super+Q",
+    "install": "navi-extras --install hermes",
     "icon": "🪽"
   },
   {
@@ -1451,7 +1451,7 @@
     "category": "agents",
     "source": "agent",
     "package": "codex",
-    "install": "curl -fsSL https://chatgpt.com/codex/install.sh | bash",
+    "install": "navi-extras --install codex",
     "remove": "rm -rf ~/.codex",
     "homepage": "https://github.com/openai/codex",
     "icon": "⚡"
@@ -1486,7 +1486,7 @@
     "category": "agents",
     "source": "agent",
     "package": "pi",
-    "install": "curl -fsSL https://pi.dev/install.sh | sh",
+    "install": "navi-extras --install pi",
     "remove": "doas npm uninstall -g @mariozechner/pi-coding-agent",
     "homepage": "https://github.com/badlogic/pi-mono",
     "icon": "🧩"
@@ -1510,7 +1510,7 @@
     "category": "agents",
     "source": "agent",
     "package": "openclaw",
-    "install": "curl -fsSL https://openclaw.ai/install.sh | bash -s -- --no-prompt --no-onboard",
+    "install": "navi-extras --install openclaw",
     "remove": "doas npm uninstall -g openclaw",
     "icon": "💬"
   },
@@ -1545,7 +1545,7 @@
     "category": "agents",
     "source": "agent",
     "package": "antigravity",
-    "install": "curl -fsSL https://antigravity.google/cli/install.sh | bash",
+    "install": "navi-extras --install antigravity",
     "remove": "rm -rf ~/.local/bin/agy",
     "homepage": "https://antigravity.google",
     "icon": "🛰️"

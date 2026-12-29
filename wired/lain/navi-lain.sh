@@ -56,7 +56,7 @@ fi
 # The persona comes from ~/.hermes/SOUL.md (native Hermes) — every hermes
 # invocation is Lain. This wrapper adds the LAIN banner on top.
 if ! command -v hermes >/dev/null 2>&1; then
-    echo "hermes isn't installed yet — re-run the navi installer or: install.sh --yes"
+    echo "hermes isn't installed yet — it's optional: navi-extras --install hermes"
     exit 127
 fi
 exec hermes "$@"

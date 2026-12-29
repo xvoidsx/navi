@@ -19,7 +19,7 @@ It's your window into the smallweb.
 
 ### agent-native, out of the box
 
-**navi** ships a full lineup of AI agents ready at a keypress — ollama, opencode, omp, goose, herdr — with a panel module that shows what they're doing and an agent center to manage them all.
+**navi** ships a full lineup of AI agents ready at a keypress — ollama, wisp, opencode, omp, herdr — with a panel module that shows what they're doing and an agent center to manage them all. Hermes, goose, codex, antigravity, openclaw and pi are one pick away in naviApps.
 
 <img width="1437" height="900" alt="the navi agent center TUI with live agent status" src="screenshots/site-agent-center.png" />
 
