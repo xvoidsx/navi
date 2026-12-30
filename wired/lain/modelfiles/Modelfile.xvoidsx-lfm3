@@ -1,0 +1,11 @@
+# xvoidsx-lfm3 — LFM3 1.7B base, posterity (safetensors snapshot; agent
+# center rewrites FROM to the downloaded snapshot directory)
+FROM .
+PARAMETER num_ctx 32768
+PARAMETER num_batch 256
+PARAMETER num_predict 4096
+PARAMETER temperature 0.3
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER repeat_penalty 1.05
+PARAMETER repeat_last_n 128

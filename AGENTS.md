@@ -296,7 +296,13 @@ The center's tabs: status (live herdr agents with waybar-style faces,
 enter jumps to one via `herdr agent attach` addressed at the pane id —
 herdr doesn't resolve bare agent labels, so the label is display-only;
 r reads recent output the same way),
-models (ollama service on/off via doas, pull/delete models),
+models (the xvoidsx shelf downloader — manifest + Modelfiles in
+`wired/lain/modelfiles/`, deployed to `/usr/share/navi/wired/lain/modelfiles`;
+enter downloads a shelf model with size confirm and launches installed ones
+in wisp, Qwen4 deliberately off-shelf; only saisei's base is GGUF on HF, the
+rest are safetensors snapshots imported via `ollama create`, which can refuse
+unsupported architectures — snapshot kept under `~/.cache/navi/shelf/` for GGUF
+conversion; plus ollama service on/off via doas, pull/delete any model),
 harnesses (installed harnesses, default agent — Enter on an installed
 harness writes the file; also what navi-Q opens),
 autonomy (opencode permission profiles - ask me / balanced / yolo -

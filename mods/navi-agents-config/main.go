@@ -1,7 +1,8 @@
 // Navi Agent Center — one home for everything agents on navi.
 //
-// Tabs: status (live herdr agents, jump to one), models (ollama service and
-// model management), harnesses (installed harnesses, default agent),
+// Tabs: status (live herdr agents, jump to one), models (the xvoidsx shelf
+// downloader + ollama service/model management), harnesses (wisp/omp/
+// opencode defaults, herdr runtime, optional agents),
 // providers (API keys — the original navi-agents-config UI).
 //
 // Keys live in ~/.config/navi/agents.env (KEY=VALUE, mode 0600). Interactive
@@ -362,23 +363,24 @@ type harness struct {
 }
 
 var knownHarnesses = []struct{ bin, hint string }{
-	{"opencode", "ships with navi"},
 	{"wisp", "ships with navi — default agent (Lain)"},
 	{"omp", "ships with navi"},
-	{"goose", "naviApps → Agents shelf"},
-	{"hermes", "naviApps → Agents shelf"},
-	{"openclaw", "naviApps → Agents shelf"},
-	{"muse", "naviApps → Agents shelf"},
-	{"pi", "naviApps → Agents shelf"},
-	{"crush", "naviApps → Agents shelf"},
-	{"aider", "naviApps → Agents shelf"},
-	{"kilo", "naviApps → Agents shelf"},
-	{"copilot", "naviApps → Agents shelf"},
-	{"kimi", "naviApps → Agents shelf"},
-	{"claude", "naviApps → Agents shelf"},
-	{"gemini", "naviApps → Agents shelf"},
-	{"codex", "navi-extras"},
-	{"agy", "navi-extras"},
+	{"opencode", "ships with navi"},
+	{"herdr", "ships with navi — the agent runtime"},
+	{"hermes", "optional — naviApps → Agents shelf"},
+	{"goose", "optional — naviApps → Agents shelf"},
+	{"codex", "optional — naviApps → Agents shelf"},
+	{"agy", "optional — naviApps → Agents shelf (antigravity)"},
+	{"openclaw", "optional — naviApps → Agents shelf"},
+	{"pi", "optional — naviApps → Agents shelf"},
+	{"muse", "optional — naviApps → Agents shelf"},
+	{"crush", "optional — naviApps → Agents shelf"},
+	{"aider", "optional — naviApps → Agents shelf"},
+	{"kilo", "optional — naviApps → Agents shelf"},
+	{"copilot", "optional — naviApps → Agents shelf"},
+	{"kimi", "optional — naviApps → Agents shelf"},
+	{"claude", "optional — naviApps → Agents shelf"},
+	{"gemini", "optional — naviApps → Agents shelf"},
 }
 
 func defaultAgentPath() string {
@@ -466,6 +468,10 @@ type model struct {
 	detailReady bool
 
 	// models tab
+	shelf         []shelfModel
+	shelfDir      string
+	shelfErr      string
+	shelfConfirm  string // shelf name awaiting download confirmation
 	ollamaActive  bool
 	ollamaEnabled bool
 	ollamaModels  []ollamaModel
@@ -508,6 +514,7 @@ type model struct {
 	testing   bool
 
 	jumpTarget string
+	launchWisp string // ollama model name to open wisp with after quit
 }
 
 const frameWidth = 80
@@ -533,7 +540,11 @@ func initialModel() model {
 	custom, _ := agentenv.LoadCustom(agentenv.CustomFilePath())
 	providers := append(append([]agentenv.Provider{}, agentenv.Providers()...), custom...)
 
+	shelf, shelfDirPath, shelfErr := loadShelf()
 	m := model{
+		shelf:           shelf,
+		shelfDir:        shelfDirPath,
+		shelfErr:        shelfErr,
 		tab:             tabStatus,
 		pscreen:         pscreenList,
 		providers:       providers,
@@ -567,8 +578,8 @@ func (m *model) clampCursors() {
 	if m.agentCursor >= len(m.agents) {
 		m.agentCursor = max(0, len(m.agents)-1)
 	}
-	if m.modelCursor >= len(m.ollamaModels) {
-		m.modelCursor = max(0, len(m.ollamaModels)-1)
+	if n := len(m.modelRows()); m.modelCursor >= n {
+		m.modelCursor = max(0, n-1)
 	}
 	if m.harnessCursor >= len(m.harnesses) {
 		m.harnessCursor = max(0, len(m.harnesses)-1)
@@ -842,6 +853,15 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, func() tea.Msg { return refreshModels() }
 
+	case shelfDoneMsg:
+		m.shelfConfirm = ""
+		if msg.err != nil {
+			m.status = msg.name + " download failed: " + firstLine(msg.err.Error())
+		} else {
+			m.status = msg.name + " installed — enter launches it in wisp"
+		}
+		return m, func() tea.Msg { return refreshModels() }
+
 	case deleteDoneMsg:
 		m.confirmDelete = ""
 		if msg.err != nil {
@@ -920,6 +940,10 @@ func (m *model) switchTab(t tab) tea.Cmd {
 	var cmds []tea.Cmd
 	if t == tabModels || t == tabEvals {
 		cmds = append(cmds, func() tea.Msg { return refreshModels() })
+	}
+	if t == tabModels {
+		m.shelf, m.shelfDir, m.shelfErr = loadShelf()
+		m.shelfConfirm = ""
 	}
 	if t == tabAutonomy {
 		m.autonomyCurrent = currentAutonomy()
@@ -1067,23 +1091,98 @@ func (m model) handleStatusKey(key string) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// modelRow is one line of the models tab: a shelf entry first, then any
+// other installed ollama model that is not on the shelf.
+type modelRow struct {
+	shelf     *shelfModel
+	installed bool
+	name      string // ollama name
+	size      string
+}
+
+func (m model) modelRows() []modelRow {
+	var rows []modelRow
+	onShelf := map[string]bool{}
+	for i := range m.shelf {
+		sm := &m.shelf[i]
+		onShelf[normalizeOllamaName(sm.Ollama)] = true
+		rows = append(rows, modelRow{
+			shelf:     sm,
+			installed: shelfInstalled(*sm, m.ollamaModels),
+			name:      sm.Ollama,
+			size:      fmt.Sprintf("%.1f GB", sm.SizeGB),
+		})
+	}
+	for _, om := range m.ollamaModels {
+		if onShelf[normalizeOllamaName(om.Name)] {
+			continue
+		}
+		rows = append(rows, modelRow{installed: true, name: om.Name, size: om.Size})
+	}
+	return rows
+}
+
 func (m model) handleModelsKey(key string) (tea.Model, tea.Cmd) {
+	rows := m.modelRows()
 	switch key {
-	case "q", "esc":
+	case "esc":
+		if m.shelfConfirm != "" {
+			m.shelfConfirm = ""
+			m.status = ""
+			return m, nil
+		}
+		return m, tea.Quit
+	case "q":
 		return m, tea.Quit
 	case "up", "k":
 		if m.modelCursor > 0 {
 			m.modelCursor--
 		}
 		m.confirmDelete = ""
+		m.shelfConfirm = ""
 		return m, nil
 	case "down", "j":
-		if m.modelCursor < len(m.ollamaModels)-1 {
+		if m.modelCursor < len(rows)-1 {
 			m.modelCursor++
 		}
 		m.confirmDelete = ""
+		m.shelfConfirm = ""
 		return m, nil
+	case "enter":
+		if len(rows) == 0 {
+			m.status = "nothing here yet — p pulls any ollama model"
+			return m, nil
+		}
+		row := rows[m.modelCursor]
+		if row.installed {
+			if row.shelf == nil {
+				m.status = row.name + " is installed (not on the shelf — p pulls, d deletes)"
+				return m, nil
+			}
+			if wispBinary() == "" {
+				m.status = "wisp isn't installed — it ships with navi; navi-update restores it"
+				return m, nil
+			}
+			if err := ensureWispModelEntry(*row.shelf); err != nil {
+				m.status = "couldn't list it in wisp: " + firstLine(err.Error())
+				return m, nil
+			}
+			m.launchWisp = row.shelf.Ollama
+			return m, tea.Quit
+		}
+		if !m.ollamaActive {
+			m.status = "start ollama first (o)"
+			return m, nil
+		}
+		if m.shelfConfirm != row.shelf.Name {
+			m.shelfConfirm = row.shelf.Name
+			m.status = row.shelf.confirmText()
+			return m, nil
+		}
+		m.status = "downloading " + row.shelf.Name + "…"
+		return m, downloadShelfCmd(*row.shelf, m.shelfDir)
 	case "r", "R":
+		m.shelf, m.shelfDir, m.shelfErr = loadShelf()
 		m.status = "refreshing…"
 		return m, func() tea.Msg { return refreshModels() }
 	case "o", "O":
@@ -1100,10 +1199,10 @@ func (m model) handleModelsKey(key string) (tea.Model, tea.Cmd) {
 		m.status = ""
 		return m, textinput.Blink
 	case "d", "D":
-		if len(m.ollamaModels) == 0 {
+		if len(rows) == 0 || !rows[m.modelCursor].installed {
 			return m, nil
 		}
-		name := m.ollamaModels[m.modelCursor].Name
+		name := rows[m.modelCursor].name
 		if m.confirmDelete == name {
 			m.status = "deleting " + name + "…"
 			return m, func() tea.Msg { return deleteModelCmd(name) }
@@ -1131,6 +1230,10 @@ func (m model) handleHarnessesKey(key string) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "enter":
 		h := m.harnesses[m.harnessCursor]
+		if h.Bin == "herdr" {
+			m.status = "herdr is the runtime — status tab (1) shows its agents; it isn't a default-agent pick"
+			return m, nil
+		}
 		if !h.Installed {
 			m.status = h.Bin + " isn't installed — get it via " + h.Hint
 			return m, nil
@@ -1507,58 +1610,122 @@ func (m model) modelsView() string {
 	if m.ollamaEnabled {
 		en = " · starts at boot"
 	}
-	b.WriteString(theme.Header.Render("ollama") + "  " + stStyle.Render("● "+st) + theme.Dimmed.Render(en) + "\n\n")
-	if m.modelsErr != "" {
-		b.WriteString(theme.Dimmed.Render(m.modelsErr) + "\n\n")
+	disk := ""
+	if m.modelsDisk != "" {
+		disk = " · " + m.modelsDisk + " on disk"
+	}
+	b.WriteString(theme.Header.Render("xvoidsx shelf") + "  " +
+		theme.Dimmed.Render("ollama ") + stStyle.Render("● "+st) +
+		theme.Dimmed.Render(en+disk) + "\n")
+	if m.shelfErr != "" {
+		b.WriteString(theme.Error.Render(m.shelfErr) + "\n")
+	} else if m.modelsErr != "" {
+		b.WriteString(theme.Dimmed.Render(m.modelsErr) + "\n")
 	} else {
-		title := fmt.Sprintf("models (%d)", len(m.ollamaModels))
-		if m.modelsDisk != "" {
-			title += " · " + m.modelsDisk + " on disk"
-		}
-		b.WriteString(theme.Header.Render(title) + "\n")
-		if len(m.ollamaModels) == 0 {
-			b.WriteString(theme.Dimmed.Render("nothing pulled yet — press p") + "\n")
-		}
-		for i, om := range m.ollamaModels {
-			row := fmt.Sprintf("%-34s %s", om.Name, om.Size)
-			if i == m.modelCursor {
-				mark := "  "
-				if m.confirmDelete == om.Name {
-					mark = theme.Error.Render("! ")
-				}
-				b.WriteString(theme.Selected.Render(mark+row) + "\n")
-			} else {
-				b.WriteString("  " + theme.Normal.Render(row) + "\n")
-			}
-		}
 		b.WriteString("\n")
 	}
-	b.WriteString(theme.Dimmed.Render("o on/off · p pull · d delete · r refresh · 1-6 tabs · q quit"))
+	rows := m.modelRows()
+	if len(rows) == 0 {
+		b.WriteString(theme.Dimmed.Render("nothing on the shelf and nothing pulled — press p") + "\n")
+	}
+	// window the rows so the fixed frame never overflows
+	const win = 10
+	start := 0
+	if m.modelCursor >= win {
+		start = m.modelCursor - win + 1
+	}
+	if start+win > len(rows) {
+		start = max(0, len(rows)-win)
+	}
+	end := min(start+win, len(rows))
+	for i := start; i < end; i++ {
+		row := rows[i]
+		name := row.name
+		state := "installed"
+		if row.shelf != nil {
+			name = row.shelf.Name
+			if !row.installed {
+				state = "download"
+			}
+		}
+		plain := fmt.Sprintf("%-22s %8s  %s", name, row.size, state)
+		if i == m.modelCursor {
+			mark := "> "
+			if m.confirmDelete == row.name {
+				mark = "! "
+			}
+			b.WriteString(theme.Selected.Render(mark+plain) + "\n")
+		} else {
+			stStyle := lipgloss.NewStyle().Foreground(theme.Green)
+			if state == "download" {
+				stStyle = lipgloss.NewStyle().Foreground(theme.Cyan)
+			}
+			b.WriteString("  " + theme.Normal.Render(fmt.Sprintf("%-22s %8s  ", name, row.size)) +
+				stStyle.Render(state) + "\n")
+		}
+	}
+	for i := end - start; i < win; i++ {
+		b.WriteString("\n")
+	}
+	if len(rows) > 0 && m.modelCursor < len(rows) {
+		row := rows[m.modelCursor]
+		desc := row.name + " · installed in ollama"
+		if row.shelf != nil {
+			desc = row.shelf.Description
+		}
+		if len(desc) > 74 {
+			desc = desc[:73] + "…"
+		}
+		b.WriteString(theme.Dimmed.Render(desc) + "\n")
+	} else {
+		b.WriteString("\n")
+	}
+	b.WriteString(theme.Dimmed.Render("enter download/launch in wisp · o ollama · p pull any · d delete · r refresh · q"))
 	return b.String()
 }
 
 func (m model) harnessView() string {
 	var b strings.Builder
-	b.WriteString(theme.Header.Render("harnesses") + "\n")
-	for i, h := range m.harnesses {
+	b.WriteString(theme.Header.Render("harnesses — wisp, omp, opencode ship; herdr is the runtime") + "\n")
+	const win = 11
+	start := 0
+	if m.harnessCursor >= win {
+		start = m.harnessCursor - win + 1
+	}
+	if start+win > len(m.harnesses) {
+		start = max(0, len(m.harnesses)-win)
+	}
+	end := min(start+win, len(m.harnesses))
+	for i := start; i < end; i++ {
+		h := m.harnesses[i]
 		mark := "  "
-		st := theme.Dimmed.Render("not installed · " + h.Hint)
-		if h.Installed {
-			st = lipgloss.NewStyle().Foreground(theme.Green).Render("installed")
-		}
 		if h.Bin == m.defaultAgent {
-			mark = lipgloss.NewStyle().Foreground(theme.Pink).Render("♥ ")
+			mark = "♥ "
 		}
-		row := fmt.Sprintf("%s%-10s %s", mark, h.Bin, st)
+		state := "not installed · " + h.Hint
+		if h.Installed {
+			state = "installed"
+		}
 		if i == m.harnessCursor {
-			b.WriteString(theme.Selected.Render("> "+row) + "\n")
+			b.WriteString(theme.Selected.Render("> "+mark+fmt.Sprintf("%-10s %s", h.Bin, state)) + "\n")
 		} else {
-			b.WriteString("  " + theme.Normal.Render(row) + "\n")
+			markStyled := mark
+			if h.Bin == m.defaultAgent {
+				markStyled = lipgloss.NewStyle().Foreground(theme.Pink).Render(mark)
+			}
+			stStyle := theme.Dimmed
+			if h.Installed {
+				stStyle = lipgloss.NewStyle().Foreground(theme.Green)
+			}
+			b.WriteString("  " + markStyled + theme.Normal.Render(fmt.Sprintf("%-10s ", h.Bin)) +
+				stStyle.Render(state) + "\n")
 		}
 	}
-	b.WriteString("\n")
-	b.WriteString(theme.Dimmed.Render("the ♥ harness is the default agent — and what navi-Q (alt+a) opens") + "\n\n")
-	b.WriteString(theme.Dimmed.Render("enter select the default agent · 1-6 tabs · q quit"))
+	for i := end - start; i < win; i++ {
+		b.WriteString("\n")
+	}
+	b.WriteString(theme.Dimmed.Render("♥ = default agent, what navi-Q (alt+a) opens · optional agents live in naviApps") + "\n")
+	b.WriteString(theme.Dimmed.Render("enter select default · 1-6 tabs · q quit"))
 	return b.String()
 }
 
@@ -1632,6 +1799,16 @@ func main() {
 	final, err := prog.Run()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "navi-agents-config:", err)
+		os.Exit(1)
+	}
+	// launch in wisp: the floating terminal becomes wisp, model listed in
+	// ~/.wisp/agent/models.json (added if absent, never rewritten)
+	if fm, ok := final.(model); ok && fm.launchWisp != "" {
+		if p := wispBinary(); p != "" {
+			fmt.Println("wisp — pick " + fm.launchWisp + " in /model")
+			_ = syscall.Exec(p, []string{"wisp"}, os.Environ())
+		}
+		fmt.Fprintln(os.Stderr, "wisp isn't installed — it ships with navi; navi-update restores it")
 		os.Exit(1)
 	}
 	// jump to agent: the floating terminal becomes that agent's herdr session

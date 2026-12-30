@@ -1,0 +1,11 @@
+# miko — Minico M2 1.7B (safetensors snapshot; agent center rewrites FROM
+# to the downloaded snapshot directory before ollama create)
+FROM .
+PARAMETER num_ctx 32768
+PARAMETER num_batch 256
+PARAMETER num_predict 4096
+PARAMETER temperature 0.6
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER repeat_penalty 1.05
+PARAMETER repeat_last_n 128

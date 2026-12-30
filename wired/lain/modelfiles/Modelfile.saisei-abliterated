@@ -1,0 +1,9 @@
+FROM hf.co/xxvoidsxx/LFM3-1.7B-Heretic-Abliterated-GGUF:Q4_K_M
+PARAMETER num_ctx 32768
+PARAMETER num_batch 256
+PARAMETER num_predict 4096
+PARAMETER temperature 0.1
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER repeat_penalty 1.05
+PARAMETER repeat_last_n 128
