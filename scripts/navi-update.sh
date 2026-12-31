@@ -24,7 +24,18 @@
 #             branch head. switching channels is an explicit opt-in and
 #             always asks first (unless stdin isn't a terminal / --yes).
 # --yes       non-interactive: accept defaults (still asks on channel switch
-#             unless stdin is not a terminal)
+#             unless stdin is not a terminal). Also applies new
+#             distribution defaults without the prompt below.
+#
+# distribution defaults: when the shipped defaults version
+# (wired/DEFAULTS_VERSION) is newer than this machine's stamp
+# (/var/lib/navi/defaults-applied), navi-update asks before applying
+# them — "navi has new defaults since the last update. want to apply
+# them?" Yes runs navi-baseline (idempotent repair of the agent
+# subsystems: ollama, wisp, omp, opencode, herdr, saisei, shelf —
+# seed-if-absent, user configs never overwritten) and stamps the
+# machine. No leaves the stamp alone, so it asks again next update.
+# Non-interactive runs never hang on it: they note it pending.
 
 set -euo pipefail
 
@@ -34,6 +45,8 @@ CHANNEL_FILE="/etc/navi/channel"
 STATE_FILE="/var/lib/navi/navi-update.state"  # channel= + commit= of the last navi-layer deploy
 VERSION_FILE="/etc/navi/version"
 SHARE_VERSION="/usr/share/navi/VERSION"
+DEFAULTS_VERSION_FILE="/usr/share/navi/wired/DEFAULTS_VERSION"
+DEFAULTS_STAMP="/var/lib/navi/defaults-applied"
 KEY_FILE="/usr/share/navi/wired/keys/release.asc"
 # fingerprint of the xvoidsx release signing key. empty until Raven runs
 # the signing ceremony (see wired/keys/README.md) — with it empty the
@@ -45,7 +58,7 @@ CHECK_ONLY=0
 CHANNEL_OVERRIDE=""
 DOAS=""
 
-PH_NAVI="pending"; PH_DEB="pending"; PH_FLAT="pending"
+PH_NAVI="pending"; PH_DEB="pending"; PH_FLAT="pending"; PH_DEFAULTS="pending"
 
 say()  { echo "──▶ $1"; }
 ok()   { echo "    ✓ $1"; }
@@ -363,13 +376,84 @@ flatpak_layer() {
   PH_FLAT="updated"
 }
 
-# ---------------------------------------------------------------- phase 6: report
+# ---------------------------------------------------------------- phase 6: distribution defaults
+#
+# New defaults are opt-in, every time (Raven, 2026-12-30, issue #6):
+# a machine that partially set up on first boot should be offered the
+# repair, never silently re-baselined and never forced to reinstall.
+# navi-baseline does the work and writes the stamp only when everything
+# actually landed; declining (or being offline) leaves the stamp alone
+# so the question comes back next update.
+
+defaults_shipped() { [ -f "$DEFAULTS_VERSION_FILE" ] && tr -d '[:space:]' < "$DEFAULTS_VERSION_FILE" || true; }
+defaults_applied() { [ -f "$DEFAULTS_STAMP" ] && tr -d '[:space:]' < "$DEFAULTS_STAMP" || true; }
+defaults_pending() { # true when shipped defaults are newer than the stamp
+  local shipped applied
+  shipped="$(defaults_shipped)"; applied="$(defaults_applied)"
+  [ -n "$shipped" ] || return 1
+  [ -n "$applied" ] || applied=0
+  case "$shipped$applied" in *[!0-9]*) [ "$shipped" != "$applied" ]; return ;; esac
+  [ "$shipped" -gt "$applied" ]
+}
+
+defaults_phase() {
+  say "distribution defaults"
+  if ! defaults_pending; then
+    info "defaults current (v$(defaults_applied))"
+    PH_DEFAULTS="current (v$(defaults_applied))"
+    return 0
+  fi
+  local shipped; shipped="$(defaults_shipped)"
+  local baseline=""
+  if command -v navi-baseline >/dev/null 2>&1; then baseline="navi-baseline"
+  elif [ -x /usr/bin/navi-baseline ]; then baseline="/usr/bin/navi-baseline"
+  fi
+  if [ -z "$baseline" ]; then
+    warn "new defaults v$shipped pending, but navi-baseline is not installed yet"
+    PH_DEFAULTS="pending v$shipped (navi-baseline missing)"
+    return 0
+  fi
+  if [ "$ASSUME_YES" -eq 1 ]; then
+    info "applying new defaults v$shipped (--yes)"
+  elif [ -t 0 ]; then
+    local ans
+    read -r -p "    navi has new defaults since the last update. want to apply them? [y/N] " ans
+    case "${ans:-N}" in
+      [Yy]*) ;;
+      *) info "ok — leaving your setup as-is; will ask again next update"
+         PH_DEFAULTS="pending v$shipped (declined)"
+         return 0 ;;
+    esac
+  else
+    info "navi has new defaults (v$shipped) — non-interactive run, not applying"
+    info "run navi-baseline (or navi-update in a terminal) to apply them"
+    PH_DEFAULTS="pending v$shipped (non-interactive)"
+    return 0
+  fi
+  if "$baseline" --yes; then
+    ok "defaults v$shipped applied"
+    PH_DEFAULTS="applied v$shipped"
+  else
+    local rc=$?
+    if [ "$rc" -eq 3 ]; then
+      warn "defaults v$shipped partially applied (something was skipped — offline?)"
+      warn "navi-update will ask again next time"
+      PH_DEFAULTS="partially applied v$shipped (will ask again)"
+    else
+      warn "navi-baseline reported failures — defaults v$shipped not stamped"
+      PH_DEFAULTS="failed v$shipped (will ask again)"
+    fi
+  fi
+}
+
+# ---------------------------------------------------------------- phase 7: report
 
 report() {
   say "update report"
   printf '    navi files:  %s\n' "$PH_NAVI"
   printf '    debian:      %s\n' "$PH_DEB"
   printf '    flatpak:     %s\n' "$PH_FLAT"
+  printf '    defaults:    %s\n' "$PH_DEFAULTS"
   local running newest
   running="$(uname -r)"
   newest="$(ls /boot/vmlinuz-* 2>/dev/null | sort -V | tail -n 1 | sed 's/.*vmlinuz-//')"
@@ -418,8 +502,10 @@ check_updates() {
   if command -v flatpak >/dev/null 2>&1; then
     flat_n="$(flatpak update 2>/dev/null | grep -ciE 'update (available|ready)' || true)"
   fi
-  printf 'NAVI_UPDATES=%s\nNAVI_NEW=%s\nAPT_UPDATES=%s\nFLATPAK_UPDATES=%s\n' \
-    "$navi_new" "$navi_ver" "$apt_n" "$flat_n"
+  local defaults_new=0
+  defaults_pending && defaults_new=1
+  printf 'NAVI_UPDATES=%s\nNAVI_NEW=%s\nAPT_UPDATES=%s\nFLATPAK_UPDATES=%s\nDEFAULTS_PENDING=%s\n' \
+    "$navi_new" "$navi_ver" "$apt_n" "$flat_n" "$defaults_new"
 }
 
 # ---------------------------------------------------------------- main
@@ -447,6 +533,7 @@ main() {
   navi_layer
   debian_layer
   flatpak_layer
+  defaults_phase
   report
 }
 

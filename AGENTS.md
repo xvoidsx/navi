@@ -66,6 +66,7 @@ navi/
 │   └── ...                 # per-app configs: rofi, alacritty, dunst, tmux…
 ├── scripts/                # system-level scripts (NOT the desktop layer)
 │   ├── navi-update.sh        # self-updater: pulls release tags, redeploys
+│   ├── navi-baseline.sh      # defaults repair (agent subsystems)
 │   ├── navi-wired-restore.sh # drift diff / restore / backup vs stock
 │   ├── navi-wired-adopt.sh   # lay stock wired configs over customized ones
 │   └── installers/           # codex, antigravity, etc.
@@ -232,7 +233,7 @@ system via `--deploy-only` (this is what `navi-update` runs after pulling).
 
 ## The self-maintenance layer
 
-Three commands, three jobs. Don't confuse them:
+Four commands, four jobs. Don't confuse them:
 
 - **`navi-update`** — pulls the release *channel* and re-runs deploy.
   Two channels, Debian-style: **stable** follows release **tags** (never
@@ -243,6 +244,17 @@ Three commands, three jobs. Don't confuse them:
   asks first, then pins `/etc/navi/channel`). Two-mode trust: signing key
   provisioned → verify fail-closed; no key → **loud warning** + unsigned
   pull. Preserves customized configs by design.
+- **`navi-baseline`** — distribution-defaults repair for the agent
+  subsystems (ollama + service, wisp/omp/opencode, herdr, saisei,
+  agent-center shelf, SOUL seed-if-absent; issue #6). Idempotent,
+  never overwrites user configs, `--dry-run` previews. The shipped
+  defaults version is `wired/DEFAULTS_VERSION`; a machine's applied
+  stamp is `/var/lib/navi/defaults-applied`, written only when nothing
+  was skipped/failed. When shipped > stamp, `navi-update` asks
+  "navi has new defaults since the last update. want to apply them?"
+  before running it — declining or a non-interactive run leaves the
+  stamp alone and asks again next update. Bump `DEFAULTS_VERSION`
+  when a change should be offered to existing machines this way.
 - **`navi-wired-restore`** — shows how the live setup drifted from stock and
   restores what you choose, with backups of everything it touches.
 - **`navi-wired-adopt`** — the explicit "give me the new stock desktop"
