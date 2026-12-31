@@ -245,8 +245,15 @@ Four commands, four jobs. Don't confuse them:
   provisioned → verify fail-closed; no key → **loud warning** + unsigned
   pull. Preserves customized configs by design.
 - **`navi-baseline`** — distribution-defaults repair for the agent
-  subsystems (ollama + service, wisp/omp/opencode, herdr, saisei,
-  agent-center shelf, SOUL seed-if-absent; issue #6). Idempotent,
+  subsystems (ollama binary + llama-server runner + service unit +
+  API probe, wisp/omp/opencode, herdr, saisei, agent-center shelf,
+  SOUL seed-if-absent; issue #6). Presence is never enough: binaries
+  must be non-empty executables, the model must pass `ollama show`,
+  the shelf manifest must be non-empty with its Modelfiles — the
+  issue-#6 machine had the ollama binary with no runner and no unit.
+  Any ollama partial state re-runs the official installer (it lays
+  down all pieces idempotently) and verifies the repair landed.
+  Idempotent,
   never overwrites user configs, `--dry-run` previews. The shipped
   defaults version is `wired/DEFAULTS_VERSION`; a machine's applied
   stamp is `/var/lib/navi/defaults-applied`, written only when nothing

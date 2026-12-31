@@ -12,7 +12,10 @@
 #     navi has new defaults since the last update. want to apply them? [y/N]
 #
 # What it checks, and repairs when missing/broken:
-#   ollama    installed, service enabled and running
+#   ollama    binary present, llama-server runner present, service unit
+#             exists + enabled + running, API answering on :11434
+#             (issue #6 field report: binary alone is NOT healthy —
+#             the unit and llama-server were both missing)
 #   wisp      navi's default harness (~/.local/bin/wisp)
 #   omp       /usr/bin/omp
 #   opencode  /usr/bin/opencode
@@ -40,7 +43,9 @@
 #             nothing itself (the asking happens in navi-update)
 #
 # Run as your normal user; privileged steps elevate via doas/sudo.
-# Env (testing): NAVI_WIRED_SRC, NAVI_DEFAULTS_STAMP, NAVI_DOAS.
+# Env (testing): NAVI_WIRED_SRC, NAVI_SHARE_WIRED, NAVI_DEFAULTS_STAMP,
+# NAVI_DOAS, NAVI_LLAMA_SERVER (pin runner path), NAVI_OLLAMA_API
+# (probe URL, or "none" to skip the API probe).
 
 set -u
 
@@ -102,49 +107,156 @@ would(){ echo "    · would fix: $1 (dry-run)"; N_FIXED=$((N_FIXED + 1)); }
 fetch() { curl -fsSL --connect-timeout 20 --max-time 600 --retry 3 --retry-all-errors "$@"; }
 host_up() { curl -fsS --connect-timeout 10 --max-time 15 -o /dev/null "$1" 2>/dev/null; }
 
+# A binary counts as installed only if it resolves to a non-empty
+# executable — a dangling symlink or a zero-byte stub from an aborted
+# first boot is a partial install, not a healthy one.
+bin_ok() { # bin_ok <name>
+  local path
+  path="$(command -v "$1" 2>/dev/null)" || return 1
+  [ -n "$path" ] && [ -x "$path" ] && [ -s "$path" ]
+}
+path_bin_ok() { [ -x "$1" ] && [ -s "$1" ]; }
+
+# ollama is two pieces: the CLI/daemon binary and the llama-server
+# runner it spawns per model. Issue #6's machine had the binary with
+# no runner (and no service unit) — every model load died with
+# "llama-server binary not found" while `command -v ollama` passed.
+llama_server_ok() {
+  local cand ollama_bin
+  if [ -n "${NAVI_LLAMA_SERVER:-}" ]; then
+    path_bin_ok "$NAVI_LLAMA_SERVER"
+    return
+  fi
+  ollama_bin="$(command -v ollama 2>/dev/null)"
+  for cand in \
+      ${ollama_bin:+"$(dirname "$ollama_bin")/../lib/ollama/llama-server"} \
+      /usr/local/lib/ollama/llama-server \
+      /usr/lib/ollama/llama-server \
+      /usr/local/lib64/ollama/llama-server \
+      "$HOME/.ollama/lib/ollama/llama-server"; do
+    path_bin_ok "$cand" && return 0
+  done
+  bin_ok llama-server
+}
+
+ollama_unit_exists() {
+  systemctl cat ollama >/dev/null 2>&1
+}
+
+# The official installer is the repair for every ollama partial state
+# (missing binary, missing llama-server, missing unit, missing ollama
+# user): it lays down all of them and is idempotent over an existing
+# install — exactly the fix that worked by hand in issue #6.
+# Returns 0 repaired, 1 failed, 2 skipped (offline / no elevation).
+install_ollama() {
+  [ -n "$DOAS" ] || return 2
+  host_up "$U_OLLAMA" || return 2
+  local tmp; tmp="$(mktemp)"
+  if fetch "$U_OLLAMA" -o "$tmp" \
+      && $DOAS setsid timeout -k 30 300 sh "$tmp" </dev/null; then
+    rm -f "$tmp"
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
 check_ollama() {
   say "ollama (local model runtime)"
-  if command -v ollama >/dev/null 2>&1; then
-    ok "ollama installed"
-  elif [ "$DRY_RUN" -eq 1 ]; then
-    would "install ollama (official installer)"
-    return 0
-  elif [ -z "$DOAS" ]; then
-    fail "ollama missing and no doas/sudo to install it"
-    return 0
-  elif ! host_up "$U_OLLAMA"; then
-    skip "ollama missing, installer host unreachable — re-run navi-baseline when online"
-    return 0
-  else
-    local tmp; tmp="$(mktemp)"
-    if fetch "$U_OLLAMA" -o "$tmp" \
-        && $DOAS setsid timeout -k 30 300 sh "$tmp" </dev/null; then
-      fixed "ollama installed"
-    else
-      fail "ollama install failed"
-    fi
-    rm -f "$tmp"
+  # Three pieces, checked separately — issue #6 was binary-present,
+  # runner-and-unit-missing, which the old binary+service check
+  # would have half-passed. Any missing piece means the official
+  # installer re-runs (it repairs all three at once).
+  local need_install="" rc
+  bin_ok ollama || need_install="ollama binary missing"
+  if [ -z "$need_install" ] && ! llama_server_ok; then
+    need_install="llama-server runner missing"
   fi
-  # A present binary with a dead service is exactly the partial
-  # first-boot state from issue #6 — check both halves.
+  if [ -z "$need_install" ] && command -v systemctl >/dev/null 2>&1 \
+     && ! ollama_unit_exists; then
+    need_install="ollama.service unit missing"
+  fi
+  if [ -n "$need_install" ]; then
+    if [ "$DRY_RUN" -eq 1 ]; then
+      would "re-run official ollama installer ($need_install)"
+      return 0
+    fi
+    install_ollama; rc=$?
+    if [ "$rc" -eq 2 ]; then
+      if [ -z "$DOAS" ]; then
+        fail "$need_install and no doas/sudo to repair it"
+      else
+        skip "$need_install, installer host unreachable — re-run navi-baseline when online"
+      fi
+      return 0
+    elif [ "$rc" -ne 0 ]; then
+      fail "ollama installer failed ($need_install)"
+      return 0
+    fi
+    # Verify the repair actually landed — an installer exiting 0
+    # over a still-broken tree is how issue #6 happened.
+    if bin_ok ollama && llama_server_ok; then
+      fixed "ollama installed with llama-server runner ($need_install)"
+    else
+      fail "ollama installer ran but binary/llama-server still missing"
+      return 0
+    fi
+  else
+    ok "ollama installed"
+    ok "llama-server runner present"
+  fi
   if ! command -v systemctl >/dev/null 2>&1; then
     skip "no systemctl — cannot check ollama.service"
-  elif systemctl is-enabled --quiet ollama 2>/dev/null \
-       && systemctl is-active --quiet ollama 2>/dev/null; then
+    return 0
+  fi
+  if ! ollama_unit_exists; then
+    fail "ollama.service unit still missing after installer"
+    return 0
+  fi
+  if systemctl is-enabled --quiet ollama 2>/dev/null \
+     && systemctl is-active --quiet ollama 2>/dev/null; then
     ok "ollama.service enabled and running"
   elif [ "$DRY_RUN" -eq 1 ]; then
     would "enable and start ollama.service"
-  elif [ -n "$DOAS" ] && $DOAS systemctl enable --now ollama >/dev/null 2>&1; then
+    return 0
+  elif [ -n "$DOAS" ] \
+       && { $DOAS systemctl unmask ollama >/dev/null 2>&1 || true; } \
+       && $DOAS systemctl enable --now ollama >/dev/null 2>&1 \
+       && systemctl is-active --quiet ollama 2>/dev/null; then
     fixed "ollama.service enabled and started"
   else
     fail "ollama.service not running — try: doas systemctl enable --now ollama"
+    return 0
+  fi
+  # Enabled+active is not the same as answering: a wedged daemon
+  # passes systemctl and fails every model load. Probe the API,
+  # restart once, probe again.
+  local api="${NAVI_OLLAMA_API:-}"
+  if [ -z "$api" ]; then
+    case "${OLLAMA_HOST:-}" in
+      http://*|https://*) api="${OLLAMA_HOST%/}/api/version" ;;
+      ?*)                 api="http://${OLLAMA_HOST}/api/version" ;;
+      *)                  api="http://127.0.0.1:11434/api/version" ;;
+    esac
+  fi
+  [ "$api" = "none" ] && return 0
+  if curl -fsS --connect-timeout 5 --max-time 10 -o /dev/null "$api" 2>/dev/null; then
+    ok "ollama API answering"
+  elif [ "$DRY_RUN" -eq 1 ]; then
+    would "restart ollama.service (API not answering)"
+  elif [ -n "$DOAS" ] \
+       && $DOAS systemctl restart ollama >/dev/null 2>&1 \
+       && curl -fsS --connect-timeout 5 --max-time 10 -o /dev/null "$api" 2>/dev/null; then
+    fixed "ollama API answering after restart"
+  else
+    fail "ollama API not answering at $api — check: systemctl status ollama"
   fi
 }
 
 check_wisp() {
   say "wisp (default harness)"
-  if [ -x "$HOME/.local/bin/wisp" ] || [ -x /usr/bin/wisp ] \
-     || command -v wisp >/dev/null 2>&1; then
+  if path_bin_ok "$HOME/.local/bin/wisp" || path_bin_ok /usr/bin/wisp \
+     || bin_ok wisp; then
     ok "wisp installed"
   elif [ "$DRY_RUN" -eq 1 ]; then
     would "install wisp (xvoidsx/wisp installer, as your user)"
@@ -164,7 +276,7 @@ check_wisp() {
 
 check_opencode() {
   say "opencode"
-  if [ -x /usr/bin/opencode ] || command -v opencode >/dev/null 2>&1; then
+  if path_bin_ok /usr/bin/opencode || bin_ok opencode; then
     ok "opencode installed"
   elif [ "$DRY_RUN" -eq 1 ]; then
     would "install opencode -> /usr/bin/opencode"
@@ -188,7 +300,7 @@ check_opencode() {
 
 check_omp() {
   say "omp"
-  if [ -x /usr/bin/omp ] || command -v omp >/dev/null 2>&1; then
+  if path_bin_ok /usr/bin/omp || bin_ok omp; then
     ok "omp installed"
   elif [ "$DRY_RUN" -eq 1 ]; then
     would "install omp -> /usr/bin/omp"
@@ -210,7 +322,7 @@ check_omp() {
 
 check_herdr() {
   say "herdr (agent runtime)"
-  if [ -x /usr/bin/herdr ] || command -v herdr >/dev/null 2>&1; then
+  if path_bin_ok /usr/bin/herdr || bin_ok herdr; then
     ok "herdr installed"
   elif [ "$DRY_RUN" -eq 1 ]; then
     would "install herdr v0.9.0 -> /usr/bin/herdr"
@@ -238,7 +350,7 @@ check_herdr() {
 
 check_persona() {
   say "lain persona (seed-if-absent)"
-  if [ -f "$HOME/.wisp/agent/SOUL.md" ]; then
+  if [ -s "$HOME/.wisp/agent/SOUL.md" ]; then
     ok "~/.wisp/agent/SOUL.md present (yours — never overwritten)"
   elif [ ! -f "$WIRED_SRC/lain/SOUL.md" ]; then
     skip "no SOUL.md in $WIRED_SRC/lain to seed from"
@@ -285,11 +397,15 @@ check_saisei() {
       fail "could not refresh Modelfile.saisei-abliterated"
     fi
   fi
-  if ! command -v ollama >/dev/null 2>&1; then
+  if ! bin_ok ollama; then
     skip "saisei provisioning waits on ollama"
     return 0
   fi
-  if ollama list 2>/dev/null | grep -q "^saisei-abliterated"; then
+  # Listed is not the same as whole: a pull interrupted mid-blob can
+  # leave a name in `ollama list` whose manifest `ollama show`
+  # rejects. Only a show-verified model counts as present.
+  if ollama list 2>/dev/null | grep -q "^saisei-abliterated" \
+     && ollama show saisei-abliterated >/dev/null 2>&1; then
     ok "saisei-abliterated:latest present"
     return 0
   fi
@@ -299,8 +415,10 @@ check_saisei() {
   fi
   if ollama list >/dev/null 2>&1 && host_up "$U_HF"; then
     echo "    · provisioning saisei-abliterated:latest (about 1.1 GB, one time)..."
-    if timeout -k 30 1800 ollama pull "$SAISEI_HF" \
-        && timeout -k 30 300 ollama create saisei-abliterated -f "$mf_dest"; then
+    if [ -f "$mf_dest" ] \
+        && timeout -k 30 1800 ollama pull "$SAISEI_HF" \
+        && timeout -k 30 300 ollama create saisei-abliterated -f "$mf_dest" \
+        && ollama show saisei-abliterated >/dev/null 2>&1; then
       fixed "saisei-abliterated:latest ready"
       return 0
     fi
@@ -319,8 +437,9 @@ check_saisei() {
 check_shelf() {
   say "agent-center model shelf"
   local shelf="$SHARE_WIRED/lain/modelfiles/shelf.json"
-  if [ -f "$shelf" ]; then
-    ok "shelf manifest present ($shelf)"
+  if [ -s "$shelf" ] && grep -q '"models"' "$shelf" \
+     && ls "$SHARE_WIRED/lain/modelfiles/"Modelfile.* >/dev/null 2>&1; then
+    ok "shelf manifest + Modelfiles present ($shelf)"
   elif [ "$WIRED_SRC" != "$SHARE_WIRED" ] && [ -f "$WIRED_SRC/lain/modelfiles/shelf.json" ]; then
     if [ "$DRY_RUN" -eq 1 ]; then
       would "deploy shelf manifest + Modelfiles to $SHARE_WIRED/lain/modelfiles"
