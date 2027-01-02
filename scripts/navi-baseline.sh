@@ -16,7 +16,11 @@
 #             exists + enabled + running, API answering on :11434
 #             (issue #6 field report: binary alone is NOT healthy —
 #             the unit and llama-server were both missing)
-#   wisp      navi's default harness (~/.local/bin/wisp)
+#   wisp      navi's default harness (~/.local/bin/wisp), plus the
+#             reasoning registration of the shelf models in
+#             ~/.wisp/agent/models.json (issue #7: reasoning:true +
+#             thinkingLevelMap off->"none" + compat, so thinking-off
+#             reaches ollama instead of a hidden reasoning pass)
 #   omp       /usr/bin/omp
 #   opencode  /usr/bin/opencode
 #   herdr     /usr/bin/herdr (the agent runtime, pinned like install.sh)
@@ -26,8 +30,13 @@
 #   persona   ~/.wisp/agent/SOUL.md seeded ONLY if absent
 #
 # What it never does: overwrite a user config. SOUL.md, wisp
-# models.json/settings.json, and everything else you customized stay
-# yours — seed-if-absent, always. Optional agents (hermes, goose,
+# settings.json, and everything else you customized stay yours —
+# seed-if-absent, always. The one surgical exception is the issue-#7
+# registration repair: in models.json it patches ONLY the reasoning
+# fields (reasoning / thinkingLevelMap.off / compat.
+# supportsReasoningEffort) of navi's own shelf-model entries, merges
+# around any other keys you set, and leaves a .navi-baseline.bak copy
+# of the file it touched. Optional agents (hermes, goose,
 # codex, antigravity, openclaw, pi) are not touched either way:
 # baseline neither installs nor removes them.
 #
@@ -274,6 +283,123 @@ check_wisp() {
   fi
 }
 
+# Issue #7: saisei/miko (and every shelf model) reason by default in
+# ollama. Registered as reasoning:false — or reasoning:true without the
+# off->"none" map — wisp's thinking-off default never reaches ollama as
+# reasoning_effort:"none", and every answer pays for a full hidden
+# reasoning pass (127s vs 18s on BluesySum's ThinkPad E595). Fresh seeds
+# are fixed in wisp/shelf.json; this repairs existing models.json files,
+# patching only the reasoning fields of navi's shelf entries and merging
+# around everything else the user set.
+check_wisp_models() {
+  say "wisp model registration (thinking-off reaches ollama)"
+  local models_json="$HOME/.wisp/agent/models.json"
+  if [ ! -f "$models_json" ]; then
+    ok "no models.json yet — fresh wisp seed carries the fixed registration"
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    skip "python3 missing — cannot check models.json registration"
+    return 0
+  fi
+  # Shelf ids from the shipped manifest when present; the wisp seed trio
+  # is the fallback (it is a subset of the shelf).
+  local shelf_json=""
+  for cand in "$WIRED_SRC/lain/modelfiles/shelf.json" \
+              "$SHARE_WIRED/lain/modelfiles/shelf.json"; do
+    [ -f "$cand" ] && { shelf_json="$cand"; break; }
+  done
+  local out rc
+  out="$(python3 - "$models_json" "$DRY_RUN" "$shelf_json" <<'PY'
+import json, os, sys, tempfile
+
+path, dry, shelf_path = sys.argv[1], sys.argv[2] == "1", sys.argv[3]
+ids = ["saisei-abliterated:latest", "miko:latest", "xvoidsx-lfm3:1.7b-32k"]
+if shelf_path:
+    try:
+        with open(shelf_path) as f:
+            shelf = json.load(f)
+        found = [m["ollama"] for m in shelf.get("models", []) if m.get("ollama")]
+        if found:
+            ids = found
+    except Exception:
+        pass
+try:
+    with open(path) as f:
+        doc = json.load(f)
+except Exception as e:
+    print("error: models.json is not plain JSON (%s) — left untouched" % e)
+    sys.exit(1)
+models = []
+providers = doc.get("providers") if isinstance(doc, dict) else None
+if isinstance(providers, dict):
+    ollama = providers.get("ollama")
+    if isinstance(ollama, dict) and isinstance(ollama.get("models"), list):
+        models = ollama["models"]
+changed = []
+present = 0
+for entry in models:
+    if not isinstance(entry, dict) or entry.get("id") not in ids:
+        continue
+    present += 1
+    fixes = []
+    if entry.get("reasoning") is not True:
+        fixes.append("reasoning")
+    tlm = entry.get("thinkingLevelMap")
+    if not isinstance(tlm, dict) or tlm.get("off") != "none":
+        fixes.append("thinkingLevelMap.off")
+    compat = entry.get("compat")
+    if not isinstance(compat, dict) or compat.get("supportsReasoningEffort") is not True:
+        fixes.append("compat.supportsReasoningEffort")
+    if not fixes:
+        continue
+    changed.append(entry["id"] + " (" + ", ".join(fixes) + ")")
+    if not dry:
+        entry["reasoning"] = True
+        if not isinstance(tlm, dict):
+            tlm = {}
+            entry["thinkingLevelMap"] = tlm
+        tlm["off"] = "none"
+        if not isinstance(compat, dict):
+            compat = {}
+            entry["compat"] = compat
+        compat["supportsReasoningEffort"] = True
+if present == 0:
+    print("none: no shelf models registered yet — agent center adds them fixed")
+    sys.exit(0)
+if not changed:
+    print("ok: %d shelf model(s) registered reasoning + off->none" % present)
+    sys.exit(0)
+if dry:
+    print("would: " + "; ".join(changed))
+    sys.exit(10)
+try:
+    with open(path, "rb") as f:
+        original = f.read()
+    with open(path + ".navi-baseline.bak", "wb") as f:
+        f.write(original)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".models.json.")
+    with os.fdopen(fd, "w") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
+    os.chmod(tmp, os.stat(path).st_mode & 0o777)
+    os.replace(tmp, path)
+except Exception as e:
+    print("error: could not rewrite models.json (%s)" % e)
+    sys.exit(1)
+print("fixed: " + "; ".join(changed))
+PY
+)"; rc=$?
+  case "$rc" in
+    0)  case "$out" in
+          fixed:*) fixed "reasoning registration patched in models.json: ${out#fixed: }" ;;
+          *)       ok "${out#*: }" ;;
+        esac ;;
+    10) would "patch reasoning registration in models.json: ${out#would: }" ;;
+    *)  fail "models.json registration check: ${out#error: }" ;;
+  esac
+}
+
 check_opencode() {
   say "opencode"
   if path_bin_ok /usr/bin/opencode || bin_ok opencode; then
@@ -458,6 +584,7 @@ check_shelf() {
 echo "navi-baseline — distribution defaults v$DEFAULTS_VERSION$([ "$DRY_RUN" -eq 1 ] && echo ' (dry-run)')"
 check_ollama
 check_wisp
+check_wisp_models
 check_omp
 check_opencode
 check_herdr

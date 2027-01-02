@@ -247,14 +247,25 @@ Four commands, four jobs. Don't confuse them:
 - **`navi-baseline`** — distribution-defaults repair for the agent
   subsystems (ollama binary + llama-server runner + service unit +
   API probe, wisp/omp/opencode, herdr, saisei, agent-center shelf,
-  SOUL seed-if-absent; issue #6). Presence is never enough: binaries
+  SOUL seed-if-absent; issue #6). It also repairs the wisp reasoning
+  registration of shelf models in `~/.wisp/agent/models.json`
+  (issue #7): every shelf model reasons by default in ollama, so each
+  entry needs `reasoning: true` + `thinkingLevelMap: {off: "none"}` +
+  `compat.supportsReasoningEffort: true`, or wisp's thinking-off never
+  reaches ollama and answers pay for a hidden reasoning pass (127s vs
+  18s, BluesySum). Baseline patches only those three fields on navi's
+  shelf entries, merges around user keys, leaves
+  `models.json.navi-baseline.bak`; fresh seeds carry the shape in
+  wisp's install.sh and `wired/lain/modelfiles/shelf.json` (agent
+  center emits it for new entries, never rewrites existing ones). Presence is never enough: binaries
   must be non-empty executables, the model must pass `ollama show`,
   the shelf manifest must be non-empty with its Modelfiles — the
   issue-#6 machine had the ollama binary with no runner and no unit.
   Any ollama partial state re-runs the official installer (it lays
   down all pieces idempotently) and verifies the repair landed.
   Idempotent,
-  never overwrites user configs, `--dry-run` previews. The shipped
+  never overwrites user configs (the issue-#7 field patch above is
+  the one surgical exception), `--dry-run` previews. The shipped
   defaults version is `wired/DEFAULTS_VERSION`; a machine's applied
   stamp is `/var/lib/navi/defaults-applied`, written only when nothing
   was skipped/failed. When shipped > stamp, `navi-update` asks

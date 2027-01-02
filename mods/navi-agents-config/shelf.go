@@ -33,16 +33,22 @@ import (
 )
 
 type shelfModel struct {
-	Name          string  `json:"name"`
-	Ollama        string  `json:"ollama"`
-	Repo          string  `json:"repo"`
-	Format        string  `json:"format"` // gguf | safetensors
-	Quant         string  `json:"quant"`
-	SizeGB        float64 `json:"sizeGB"`
-	Modelfile     string  `json:"modelfile"`
-	Description   string  `json:"description"`
-	ContextWindow int     `json:"contextWindow"`
-	Reasoning     bool    `json:"reasoning"`
+	Name             string            `json:"name"`
+	Ollama           string            `json:"ollama"`
+	Repo             string            `json:"repo"`
+	Format           string            `json:"format"` // gguf | safetensors
+	Quant            string            `json:"quant"`
+	SizeGB           float64           `json:"sizeGB"`
+	Modelfile        string            `json:"modelfile"`
+	Description      string            `json:"description"`
+	ContextWindow    int               `json:"contextWindow"`
+	Reasoning        bool              `json:"reasoning"`
+	ThinkingLevelMap map[string]string `json:"thinkingLevelMap,omitempty"`
+	Compat           *shelfCompat      `json:"compat,omitempty"`
+}
+
+type shelfCompat struct {
+	SupportsReasoningEffort bool `json:"supportsReasoningEffort"`
 }
 
 type shelfManifest struct {
@@ -362,7 +368,12 @@ func maxFloat(a, b float64) float64 {
 
 // ensureWispModelEntry adds the model to ~/.wisp/agent/models.json if it
 // is not already listed, preserving every other provider/model. Existing
-// entries are never touched (customized configs are sacred).
+// entries are never touched (customized configs are sacred) — repairing a
+// wrong registration in an existing entry is navi-baseline's job (issue #7).
+// Reasoning entries carry thinkingLevelMap off->"none" and
+// compat.supportsReasoningEffort so wisp's thinking-off default reaches
+// ollama as reasoning_effort:"none"; without them the model reasons by
+// default and every answer pays for a hidden reasoning pass (issue #7).
 func ensureWispModelEntry(sm shelfModel) error {
 	home, _ := os.UserHomeDir()
 	dir := filepath.Join(home, ".wisp", "agent")
@@ -395,7 +406,7 @@ func ensureWispModelEntry(sm shelfModel) error {
 	if ctx == 0 {
 		ctx = 32768
 	}
-	ollama["models"] = append(models, map[string]any{
+	entry := map[string]any{
 		"id":            sm.Ollama,
 		"name":          sm.Name + " (local)",
 		"reasoning":     sm.Reasoning,
@@ -403,7 +414,22 @@ func ensureWispModelEntry(sm shelfModel) error {
 		"contextWindow": ctx,
 		"maxTokens":     4096,
 		"cost":          map[string]any{"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
-	})
+	}
+	if sm.Reasoning {
+		// Manifest carries the map/compat; synthesize the canonical
+		// shape for an older manifest that predates issue #7.
+		tlm := sm.ThinkingLevelMap
+		if tlm["off"] == "" {
+			tlm = map[string]string{"off": "none"}
+		}
+		entry["thinkingLevelMap"] = tlm
+		supports := true
+		if sm.Compat != nil {
+			supports = sm.Compat.SupportsReasoningEffort
+		}
+		entry["compat"] = map[string]any{"supportsReasoningEffort": supports}
+	}
+	ollama["models"] = append(models, entry)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}

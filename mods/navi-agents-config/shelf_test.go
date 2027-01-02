@@ -126,3 +126,67 @@ func TestConfirmTextSizeGate(t *testing.T) {
 		t.Errorf("gguf confirm wrong: %s", small.confirmText())
 	}
 }
+
+// Issue #7: every shelf model is a reasoning model that reasons by
+// default in ollama. The manifest must carry the registration that lets
+// wisp's thinking-off reach ollama as reasoning_effort:"none".
+func TestShelfReasoningRegistration(t *testing.T) {
+	dir := filepath.Join("..", "..", "wired", "lain", "modelfiles")
+	b, err := os.ReadFile(filepath.Join(dir, "shelf.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var man shelfManifest
+	if err := json.Unmarshal(b, &man); err != nil {
+		t.Fatal(err)
+	}
+	for _, sm := range man.Models {
+		if !sm.Reasoning {
+			t.Errorf("%s: reasoning=false, want true (issue #7)", sm.Name)
+		}
+		if sm.ThinkingLevelMap["off"] != "none" {
+			t.Errorf("%s: thinkingLevelMap=%v, want off:none", sm.Name, sm.ThinkingLevelMap)
+		}
+		if sm.Compat == nil || !sm.Compat.SupportsReasoningEffort {
+			t.Errorf("%s: compat=%+v, want supportsReasoningEffort:true", sm.Name, sm.Compat)
+		}
+	}
+}
+
+func TestEnsureWispModelEntryReasoning(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	sm := shelfModel{Name: "saisei-abliterated", Ollama: "saisei-abliterated:latest", Reasoning: true, ContextWindow: 32768}
+	if err := ensureWispModelEntry(sm); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(home, ".wisp", "agent", "models.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	models := doc["providers"].(map[string]any)["ollama"].(map[string]any)["models"].([]any)
+	entry := models[0].(map[string]any)
+	if entry["reasoning"] != true {
+		t.Errorf("reasoning=%v, want true", entry["reasoning"])
+	}
+	if entry["thinkingLevelMap"].(map[string]any)["off"] != "none" {
+		t.Errorf("thinkingLevelMap=%v, want off:none", entry["thinkingLevelMap"])
+	}
+	if entry["compat"].(map[string]any)["supportsReasoningEffort"] != true {
+		t.Errorf("compat=%v, want supportsReasoningEffort:true", entry["compat"])
+	}
+	// Existing entries are never touched, even a wrong one — baseline repairs.
+	before := string(b)
+	if err := ensureWispModelEntry(sm); err != nil {
+		t.Fatal(err)
+	}
+	b2, _ := os.ReadFile(path)
+	if string(b2) != before {
+		t.Error("second ensure rewrote models.json")
+	}
+}
